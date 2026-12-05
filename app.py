@@ -1,12 +1,17 @@
 from flask import Flask 
-from flask_sqlalchemy import SQLAlchemy
 from config import Config
+from models import db
 
 
 app=Flask(__name__)
 app.config.from_object(Config)
 
-db=SQLAlchemy(app)
+db.init_app(app)
+
+@app.cli.command("init-db")
+def init_db():
+    db.create_all()
+    print("Tabela je uspesno dodata.")
 
 @app.route("/")
 def pocetna():
