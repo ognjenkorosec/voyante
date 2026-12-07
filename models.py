@@ -1,6 +1,11 @@
 from flask_sqlalchemy import SQLAlchemy
 
-db=SQLAlchemy()
+db = SQLAlchemy()
+
+
+# ======================================================================
+# GRUPA 1: tabele bez stranih ključeva
+# ======================================================================
 
 class Mesto(db.Model):
     __tablename__ = "mesto"
@@ -8,6 +13,20 @@ class Mesto(db.Model):
     id_mesta = db.Column(db.Integer, primary_key=True)
     naziv_mesta = db.Column(db.String(100), nullable=False)
     drzava_mesta = db.Column(db.String(100), nullable=False)
+
+
+class Zaposleni(db.Model):
+    __tablename__ = "zaposleni"
+
+    sifra_zaposlenog = db.Column(db.Integer, primary_key=True)
+    ime_prezime_zaposlenog = db.Column(db.String(120), nullable=False)
+    pol_zaposlenog = db.Column(db.String(1), nullable=True)
+    datum_rodjenja_zaposlenog = db.Column(db.Date, nullable=True)
+    adresa_zaposlenog = db.Column(db.String(200), nullable=True)
+    telefon_zaposlenog = db.Column(db.String(30), nullable=True)
+    email_zaposlenog = db.Column(db.String(120), nullable=True)
+
+
 class TuristickiPartner(db.Model):
     __tablename__ = "turisticki_partner"
 
@@ -17,6 +36,9 @@ class TuristickiPartner(db.Model):
     telefon_partnera = db.Column(db.String(30), nullable=True)
     email_partnera = db.Column(db.String(120), nullable=True)
     vrsta_partnera = db.Column(db.String(50), nullable=True)
+    sifra_zaposlenog = db.Column(db.Integer, db.ForeignKey("zaposleni.sifra_zaposlenog"), nullable=False)
+
+    zaposleni = db.relationship("Zaposleni")
 
 
 class PrevoznikTip(db.Model):
@@ -152,9 +174,11 @@ class Izleti(db.Model):
     id_tipa_izleta = db.Column(db.Integer, db.ForeignKey("izlet_tip.id_tipa_izleta"), nullable=False)
     id_vodica = db.Column(db.Integer, db.ForeignKey("vodic.id_vodica"), nullable=False)
     id_prevoza = db.Column(db.Integer, db.ForeignKey("prevoz.id_prevoza"), nullable=False)
+    sifra_zaposlenog = db.Column(db.Integer, db.ForeignKey("zaposleni.sifra_zaposlenog"), nullable=False)
 
     mesto = db.relationship("Mesto")
     tip = db.relationship("IzletTip")
+    zaposleni = db.relationship("Zaposleni")
     vodic = db.relationship("Vodic")
     prevoz = db.relationship("Prevoz")
 
@@ -180,8 +204,10 @@ class AgencijskiAranzman(db.Model):
     datum_zavrsetka_prodaje_aranzmana = db.Column(db.Date, nullable=False)
     datum_polaska_aranzmana = db.Column(db.Date, nullable=False)
     datum_povratka_aranzmana = db.Column(db.Date, nullable=False)
+    sifra_zaposlenog = db.Column(db.Integer, db.ForeignKey("zaposleni.sifra_zaposlenog"), nullable=False)
 
     smestaj = db.relationship("Smestaj")
+    zaposleni = db.relationship("Zaposleni")
     # redovi iz veznih tabela koji pripadaju ovom aranžmanu
     jedinice = db.relationship("AranzmanJedinice")
     prevozi = db.relationship("AranzmanPrevoz")
@@ -224,6 +250,8 @@ class Rezervacija(db.Model):
     __tablename__ = "rezervacija"
 
     id_rezervacije = db.Column(db.Integer, primary_key=True)
+    # nasumičan kod (secrets.token_urlsafe) kojim klijent pristupa svojoj rezervaciji bez prijave
+    pristupni_token = db.Column(db.String(64), nullable=False, unique=True)
     datum_rezervacije = db.Column(db.Date, nullable=False)
     id_statusa_rezervacije = db.Column(db.Integer, db.ForeignKey("status_rezervacije.id_statusa_rezervacije"), nullable=False)
     # NOT NULL: svaka rezervacija je dinamička i ima aranžman
@@ -232,8 +260,11 @@ class Rezervacija(db.Model):
     iznos_obestecenja_rezervacije = db.Column(db.Numeric(10, 2), nullable=True)
     osnov_otkaza_rezervacije = db.Column(db.String(255), nullable=True)
     datum_otkaza_rezervacije = db.Column(db.Date, nullable=True)
+    # nullable=True: klijent sam pravi rezervaciju, zaposleni se upisuje kad je obradi
+    sifra_zaposlenog = db.Column(db.Integer, db.ForeignKey("zaposleni.sifra_zaposlenog"), nullable=True)
 
     status = db.relationship("StatusRezervacije")
+    zaposleni = db.relationship("Zaposleni")
     aranzman = db.relationship("AgencijskiAranzman")
     # putnici u rezervaciji (redovi iz klijent_rezervacija)
     putnici = db.relationship("KlijentRezervacija")
