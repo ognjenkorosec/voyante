@@ -13,7 +13,9 @@
         <nav class="sidebar-nav" aria-label="Navigacija zaposlenih">
             <a class="sidebar-link active" href="{{ url_for('employee.dashboard') }}"><span>▦</span> Kontrolna tabla</a>
             <a class="sidebar-link" href="#reservations"><span>▤</span> Rezervacije</a>
-            <a class="sidebar-link" href="#catalog"><span>◇</span> Ponuda i katalog</a>
+            <a class="sidebar-link" href="{{ url_for('employee.arrangements') }}">
+    <span>◇</span> Aranžmani
+</a>
             <a class="sidebar-link" href="#availability"><span>◷</span> Raspoloživost</a>
         </nav>
         <div class="sidebar-bottom">

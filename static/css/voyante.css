@@ -289,3 +289,44 @@ button, input { font: inherit; }
     margin-left: auto;
     margin-right: auto;
 }
+.arrangements-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 22px;
+}
+
+.arrangements-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.arrangements-table th {
+    padding: 14px 12px;
+    text-align: left;
+    color: #80918b;
+    font-size: 8px;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #e8eeea;
+}
+
+.arrangements-table td {
+    padding: 17px 12px;
+    color: #52645f;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.arrangements-table td strong {
+    color: #19323b;
+}
+
+.arrangements-table td small {
+    display: block;
+    margin-top: 5px;
+    color: #97a39e;
+    font-size: 9px;
+}
+
+.arrangements-table tr:last-child td {
+    border-bottom: none;
+}

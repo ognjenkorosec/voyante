@@ -1,0 +1,98 @@
+
+{% extends "employee/base_employee.html" %}
+
+{% block title %}Voyante | Aranžmani{% endblock %}
+
+{% block page_heading %}Turistički aranžmani{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-welcome">
+    <div>
+        <span class="eyebrow">PONUDA AGENCIJE</span>
+        <h1>Turistički aranžmani</h1>
+        <p>Pregled svih unapred definisanih turističkih paketa.</p>
+    </div>
+
+    <span class="date-chip">
+        UKUPNO: {{ aranzmani|length }}
+    </span>
+</div>
+
+<section class="admin-panel">
+    <div class="panel-heading">
+        <div>
+            <span class="eyebrow">KATALOG PONUDE</span>
+            <h2>Pregled aranžmana</h2>
+        </div>
+        <span class="panel-icon">◇</span>
+    </div>
+
+    {% if aranzmani %}
+
+    <div class="arrangements-table-wrap">
+        <table class="arrangements-table">
+
+            <thead>
+                <tr>
+                    <th>NAZIV ARANŽMANA</th>
+                    <th>DESTINACIJA</th>
+                    <th>PERIOD PUTOVANJA</th>
+                    <th>CENA</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% if aranzmani %}
+                {% for aranzman in aranzmani %}
+                
+
+                <tr>
+                    <td>
+                        <strong>{{ aranzman.naziv_aranzmana }}</strong>
+                        <small>{{ aranzman.smestaj.partner.naziv_partnera }}</small>
+                    </td>
+
+                    <td>
+                        {{ aranzman.smestaj.mesto.naziv_mesta }},
+                        {{ aranzman.smestaj.mesto.drzava_mesta }}
+                    </td>
+
+                    <td>
+                        {% if aranzman.datum_polaska_aranzmana %}
+                            {{ aranzman.datum_polaska_aranzmana.strftime('%d.%m.%Y') }}
+                        {% else %}
+                            Datum nije unet
+                        {% endif %}
+                        –
+                        {{ aranzman.datum_povratka_aranzmana.strftime('%d.%m.%Y') }}
+                    </td>
+
+                    <td>
+                        <strong>{{ "%.2f"|format(aranzman.cena_aranzmana) }} €</strong>
+                    </td>
+                </tr>
+
+                {% endfor %}
+                {% else %}
+                   <tr>
+            <td colspan="4">
+                Trenutno nema kreiranih turističkih aranžmana.
+            </td>
+        </tr>
+                {% endif %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+
+        <p>Trenutno nema kreiranih turističkih aranžmana.</p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
