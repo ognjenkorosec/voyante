@@ -1,6 +1,4 @@
-from flask import Blueprint, render_template
-
-from routes.auth import employee_required
+from flask import Blueprint, render_template, session, redirect, url_for
 
 
 employee_bp = Blueprint(
@@ -11,6 +9,9 @@ employee_bp = Blueprint(
 
 
 @employee_bp.route("/")
-@employee_required
 def dashboard():
+
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
     return render_template("employee/dashboard.html")

@@ -1,3 +1,4 @@
+
 {% extends "client/base_client.html" %}
 
 {% block title %}Voyante | Otkrijte svoje sledeće putovanje{% endblock %}
@@ -9,8 +10,9 @@
             <span class="eyebrow"><span class="eyebrow-dot"></span> Vaše sledeće putovanje počinje ovde</span>
             <h1>Putujte više.<br><span>Doživite drugačije.</span></h1>
             <p class="hero-description">
-                Otkrijte pažljivo odabrane aranžmane ili sastavite putovanje prema svojim željama.
-                Vi birate doživljaj, a Voyante vam pomaže da napravite plan.
+                Otkrijte pažljivo odabrane turističke aranžmane.
+                Svaki paket ima unapred definisan sadržaj, termin i cenu.
+                Vi birate putovanje koje vam najviše odgovara.
             </p>
             <div class="hero-actions">
                 <a class="button button-primary" href="#arrangements">Pogledaj aranžmane <span aria-hidden="true">→</span></a>
@@ -41,8 +43,12 @@
 
 <section class="intro-strip">
     <div class="container intro-strip-inner">
-        <p>Jedna platforma. Dva načina da otputujete.</p>
-        <div class="intro-points"><span>Gotovi aranžmani</span><span>Putovanja po meri</span><span>Jednostavna rezervacija</span></div>
+        <p>Pažljivo odabrani aranžmani. Jednostavna rezervacija.</p>
+        <div class="intro-points">
+            <span>Gotovi turistički paketi</span>
+            <span>Unapred definisani termini</span>
+            <span>Jednostavna rezervacija</span>
+        </div>
     </div>
 </section>
 
@@ -53,7 +59,7 @@
                 <span class="eyebrow">PRONAĐITE INSPIRACIJU</span>
                 <h2>Gde vas put vodi?</h2>
             </div>
-            <p>Od kratkog odmora do velike avanture — izaberite pravac koji vam trenutno najviše odgovara.</p>
+            <p>Od kratkog odmora do velike avanture — otkrijte destinaciju koja vam trenutno najviše odgovara.</p>
         </div>
         <div class="destination-grid">
             <article class="destination-tile tile-athens">
@@ -79,25 +85,25 @@
 <section class="section" id="arrangements">
     <div class="container">
         <div class="section-heading section-heading-top">
-            <div><span class="eyebrow">IZABERITE SVOJ NAČIN PUTOVANJA</span><h2>Dva puta do avanture.</h2></div>
-            <p>Odaberite gotov aranžman ili napravite kombinaciju koja odgovara vašim planovima.</p>
+            <div>
+                <span class="eyebrow">IZABERITE SVOJE PUTOVANJE</span>
+                <h2>Pronađite aranžman za sebe.</h2>
+            </div>
+            <p>Izaberite unapred organizovan turistički paket sa definisanim sadržajem, terminom i cenom.</p>
         </div>
-        <div class="offer-grid">
+
+        <div class="offer-grid offer-grid-single">
             <article class="offer-card offer-ready">
                 <div class="offer-icon">✦</div>
-                <span class="offer-kicker">JEDNOSTAVNO I BRZO</span>
-                <h3>Statički aranžmani</h3>
-                <p>Odaberite unapred definisan paket sa utvrđenim sadržajem, terminom i cenom.</p>
-                <a class="button button-dark" href="#how-it-works">Saznaj više <span aria-hidden="true">→</span></a>
+                <span class="offer-kicker">JEDNOSTAVNO I BEZ KOMPLIKACIJA</span>
+                <h3>Gotovi turistički aranžmani</h3>
+                <p>
+                    Svaki aranžman predstavlja unapred organizovanu celinu
+                    koja obuhvata definisan smeštaj, prevoz i dodatne sadržaje.
+                    Odaberite paket koji odgovara vašim planovima i rezervišite svoje putovanje.
+                </p>
+                <a class="button button-dark" href="#how-it-works">Kako funkcioniše rezervacija <span aria-hidden="true">→</span></a>
                 <div class="offer-decoration decoration-ready" aria-hidden="true">✳</div>
-            </article>
-            <article class="offer-card offer-custom">
-                <div class="offer-icon">⌁</div>
-                <span class="offer-kicker">PO VAŠOJ MERI</span>
-                <h3>Dinamičke rezervacije</h3>
-                <p>Kombinujte dostupni smeštaj, prevoz i izlete i kreirajte putovanje prema svojim željama.</p>
-                <a class="button button-outline-light" href="#how-it-works">Saznaj više <span aria-hidden="true">→</span></a>
-                <div class="offer-decoration decoration-custom" aria-hidden="true">✧</div>
             </article>
         </div>
     </div>
@@ -111,9 +117,24 @@
             <p>Bez komplikacija i bez obaveznog kreiranja naloga.</p>
         </div>
         <div class="steps-grid">
-            <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Istražite</h3><p>Pregledajte destinacije i dostupne aranžmane.</p></article>
-            <article class="step-card"><span class="step-number">02</span><div class="step-icon">◇</div><h3>Izaberite</h3><p>Odaberite gotov paket ili sastavite putovanje.</p></article>
-            <article class="step-card"><span class="step-number">03</span><div class="step-icon">↗</div><h3>Rezervišite</h3><p>Unesite kontakt podatke i pošaljite zahtev za rezervaciju.</p></article>
+            <article class="step-card">
+                <span class="step-number">01</span>
+                <div class="step-icon">⌕</div>
+                <h3>Istražite</h3>
+                <p>Pregledajte turističke destinacije i dostupne aranžmane.</p>
+            </article>
+            <article class="step-card">
+                <span class="step-number">02</span>
+                <div class="step-icon">◇</div>
+                <h3>Izaberite</h3>
+                <p>Odaberite unapred definisan turistički paket koji vam odgovara.</p>
+            </article>
+            <article class="step-card">
+                <span class="step-number">03</span>
+                <div class="step-icon">↗</div>
+                <h3>Rezervišite</h3>
+                <p>Unesite svoje kontakt podatke i podatke o putnicima i pošaljite zahtev za rezervaciju.</p>
+            </article>
         </div>
     </div>
 </section>

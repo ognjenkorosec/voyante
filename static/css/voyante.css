@@ -283,3 +283,9 @@ button, input { font: inherit; }
     .login-form-side { min-height: 470px; padding: 25px 24px; }
     .login-form-wrap { padding: 35px 0; }
 }
+.offer-grid-single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
