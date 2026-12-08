@@ -25,6 +25,7 @@ class Zaposleni(db.Model):
     adresa_zaposlenog = db.Column(db.String(200), nullable=True)
     telefon_zaposlenog = db.Column(db.String(30), nullable=True)
     email_zaposlenog = db.Column(db.String(120), nullable=True)
+    lozinka_hash = db.Column(db.String(255), nullable=True)
 
 
 class TuristickiPartner(db.Model):

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Voyante - pronađite inspiraciju za svoje sledeće putovanje.">
+    <title>{% block title %}Voyante{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/voyante.css') }}">
+</head>
+<body class="client-site">
+    <header class="site-header">
+        <div class="container nav-wrap">
+            <a class="brand" href="{{ url_for('client.pocetna') }}" aria-label="Voyante - početna stranica">
+                <span class="brand-mark">V</span>
+                <span>voyante</span>
+            </a>
+
+            <nav class="main-nav" aria-label="Glavna navigacija">
+                <a href="{{ url_for('client.pocetna') }}">Početna</a>
+                <a href="{{ url_for('client.pocetna') }}#destinations">Destinacije</a>
+                <a href="{{ url_for('client.pocetna') }}#arrangements">Aranžmani</a>
+                <a href="{{ url_for('client.pocetna') }}#how-it-works">Kako funkcioniše</a>
+            </nav>
+
+            <a class="button button-dark nav-cta" href="{{ url_for('client.pocetna') }}#arrangements">Istraži ponudu <span aria-hidden="true">→</span></a>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <a class="brand brand-light" href="{{ url_for('client.pocetna') }}">
+                <span class="brand-mark">V</span>
+                <span>voyante</span>
+            </a>
+            <p>Putovanje počinje dobrom idejom.</p>
+            <span class="footer-note">© 2026 Voyante · Studentski projekat</span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voyante | Prijava zaposlenih</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/voyante.css') }}">
+</head>
+<body class="login-page">
+    <main class="login-shell">
+        <section class="login-aside">
+            <a class="brand brand-light" href="{{ url_for('client.pocetna') }}"><span class="brand-mark">V</span><span>voyante</span></a>
+            <div class="login-aside-copy"><span class="eyebrow eyebrow-light">INTERNI SISTEM</span><h1>Dobro došli<br>nazad.</h1><p>Prijavite se da biste pristupili radnom prostoru turističke agencije.</p></div>
+            <div class="login-aside-foot">VOYANTE · SISTEM ZA UPRAVLJANJE</div>
+            <span class="login-orbit login-orbit-one"></span><span class="login-orbit login-orbit-two"></span>
+        </section>
+        <section class="login-form-side">
+            <a class="back-link" href="{{ url_for('client.pocetna') }}">← Nazad na klijentski sajt</a>
+            <div class="login-form-wrap">
+                <span class="eyebrow">PRISTUP ZAPOSLENIH</span>
+                <h2>Prijava na sistem</h2>
+                <p class="login-subtitle">Unesite podatke svog zaposleničkog naloga.</p>
+
+                {% if message %}
+                    <div class="form-message" role="status">{{ message }}</div>
+                {% endif %}
+
+                <form action="{{ url_for('auth.login') }}" method="POST" class="login-form">
+                    <label for="email">Email adresa</label>
+                    <input type="email" id="email" name="email" placeholder="ime@voyante.rs" autocomplete="username" required>
+
+                    <div class="password-label-row"><label for="password">Lozinka</label></div>
+                    <input type="password" id="password" name="password" placeholder="Unesite lozinku" autocomplete="current-password" required>
+
+                    <button class="button button-primary login-submit" type="submit">Prijavi se <span aria-hidden="true">→</span></button>
+                </form>
+                <p class="login-footnote">Pristup je namenjen isključivo ovlašćenim zaposlenima.</p>
+                {% if message %}
+                <div class="form-message" role="status">{{ message }}</div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Voyante | Zaposleni{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/voyante.css') }}">
+</head>
+<body class="employee-site">
+    <aside class="admin-sidebar">
+        <a class="brand brand-light admin-brand" href="{{ url_for('employee.dashboard') }}"><span class="brand-mark">V</span><span>voyante</span></a>
+        <div class="sidebar-label">RADNI PROSTOR</div>
+        <nav class="sidebar-nav" aria-label="Navigacija zaposlenih">
+            <a class="sidebar-link active" href="{{ url_for('employee.dashboard') }}"><span>▦</span> Kontrolna tabla</a>
+            <a class="sidebar-link" href="#reservations"><span>▤</span> Rezervacije</a>
+            <a class="sidebar-link" href="#catalog"><span>◇</span> Ponuda i katalog</a>
+            <a class="sidebar-link" href="#availability"><span>◷</span> Raspoloživost</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-help"><span class="help-mark">?</span><div><strong>Potrebna je pomoć?</strong><small>Interni radni prostor</small></div></div>
+            <form action="{{ url_for('auth.logout') }}" method="POST">
+                <button class="sidebar-logout" type="submit"><span>↪</span> Odjavi se</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div><span class="topbar-context">VOYANTE / ZAPOSLENI</span><strong>{% block page_heading %}Kontrolna tabla{% endblock %}</strong></div>
+            <div class="admin-user"><span class="avatar">Z</span><span><strong>Zaposleni</strong><small>Interni nalog</small></span></div>
+        </header>
+        <main class="admin-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

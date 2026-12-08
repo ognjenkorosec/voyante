@@ -1,0 +1,120 @@
+{% extends "client/base_client.html" %}
+
+{% block title %}Voyante | Otkrijte svoje sledeće putovanje{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Vaše sledeće putovanje počinje ovde</span>
+            <h1>Putujte više.<br><span>Doživite drugačije.</span></h1>
+            <p class="hero-description">
+                Otkrijte pažljivo odabrane aranžmane ili sastavite putovanje prema svojim željama.
+                Vi birate doživljaj, a Voyante vam pomaže da napravite plan.
+            </p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="#arrangements">Pogledaj aranžmane <span aria-hidden="true">→</span></a>
+                <a class="text-link" href="#how-it-works">Kako funkcioniše <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="hero-note">
+                <span class="note-icon" aria-hidden="true">✓</span>
+                <span>Rezervacija bez kreiranja korisničkog naloga</span>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Ilustracija putovanja">
+            <div class="visual-orbit orbit-one"></div>
+            <div class="visual-orbit orbit-two"></div>
+            <div class="destination-card destination-card-main">
+                <div class="destination-art art-greece"><span class="art-sun"></span><span class="art-cliff"></span><span class="art-sea"></span></div>
+                <div class="destination-card-caption">
+                    <div><span class="mini-label">INSPIRACIJA ZA PUTOVANJE</span><strong>Mediteranski beg</strong></div>
+                    <span class="round-arrow" aria-hidden="true">↗</span>
+                </div>
+            </div>
+            <div class="floating-stamp"><span>DISCOVER</span><strong>the<br>world</strong><span class="stamp-star">✳</span></div>
+            <div class="floating-location"><span class="location-pin">⌖</span><span><strong>Nova iskustva</strong><small>Na svakom koraku</small></span></div>
+        </div>
+    </div>
+    <div class="hero-bottom-line"></div>
+</section>
+
+<section class="intro-strip">
+    <div class="container intro-strip-inner">
+        <p>Jedna platforma. Dva načina da otputujete.</p>
+        <div class="intro-points"><span>Gotovi aranžmani</span><span>Putovanja po meri</span><span>Jednostavna rezervacija</span></div>
+    </div>
+</section>
+
+<section class="section section-soft" id="destinations">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">PRONAĐITE INSPIRACIJU</span>
+                <h2>Gde vas put vodi?</h2>
+            </div>
+            <p>Od kratkog odmora do velike avanture — izaberite pravac koji vam trenutno najviše odgovara.</p>
+        </div>
+        <div class="destination-grid">
+            <article class="destination-tile tile-athens">
+                <div class="tile-art art-athens"><span class="athens-sun"></span><span class="athens-building"></span></div>
+                <div class="tile-content"><span>GRČKA</span><h3>Atina</h3><p>Istorija, energija i mediteranski ritam.</p></div>
+                <span class="tile-number">01</span>
+            </article>
+            <article class="destination-tile tile-rome">
+                <div class="tile-art art-rome"><span class="rome-sun"></span><span class="rome-dome"></span></div>
+                <div class="tile-content"><span>ITALIJA</span><h3>Rim</h3><p>Grad u kojem svaki korak priča priču.</p></div>
+                <span class="tile-number">02</span>
+            </article>
+            <article class="destination-tile tile-madrid">
+                <div class="tile-art art-madrid"><span class="madrid-sun"></span><span class="madrid-arch"></span></div>
+                <div class="tile-content"><span>ŠPANIJA</span><h3>Madrid</h3><p>Kultura, arhitektura i život na ulicama.</p></div>
+                <span class="tile-number">03</span>
+            </article>
+        </div>
+        <p class="demo-disclaimer">Prikazane destinacije su ilustrativni primeri dizajna. Ponudu ćemo kasnije povezati sa podacima iz baze.</p>
+    </div>
+</section>
+
+<section class="section" id="arrangements">
+    <div class="container">
+        <div class="section-heading section-heading-top">
+            <div><span class="eyebrow">IZABERITE SVOJ NAČIN PUTOVANJA</span><h2>Dva puta do avanture.</h2></div>
+            <p>Odaberite gotov aranžman ili napravite kombinaciju koja odgovara vašim planovima.</p>
+        </div>
+        <div class="offer-grid">
+            <article class="offer-card offer-ready">
+                <div class="offer-icon">✦</div>
+                <span class="offer-kicker">JEDNOSTAVNO I BRZO</span>
+                <h3>Statički aranžmani</h3>
+                <p>Odaberite unapred definisan paket sa utvrđenim sadržajem, terminom i cenom.</p>
+                <a class="button button-dark" href="#how-it-works">Saznaj više <span aria-hidden="true">→</span></a>
+                <div class="offer-decoration decoration-ready" aria-hidden="true">✳</div>
+            </article>
+            <article class="offer-card offer-custom">
+                <div class="offer-icon">⌁</div>
+                <span class="offer-kicker">PO VAŠOJ MERI</span>
+                <h3>Dinamičke rezervacije</h3>
+                <p>Kombinujte dostupni smeštaj, prevoz i izlete i kreirajte putovanje prema svojim željama.</p>
+                <a class="button button-outline-light" href="#how-it-works">Saznaj više <span aria-hidden="true">→</span></a>
+                <div class="offer-decoration decoration-custom" aria-hidden="true">✧</div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-process" id="how-it-works">
+    <div class="container">
+        <div class="section-heading section-heading-centered">
+            <span class="eyebrow">JEDNOSTAVAN PROCES</span>
+            <h2>Od ideje do rezervacije.</h2>
+            <p>Bez komplikacija i bez obaveznog kreiranja naloga.</p>
+        </div>
+        <div class="steps-grid">
+            <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Istražite</h3><p>Pregledajte destinacije i dostupne aranžmane.</p></article>
+            <article class="step-card"><span class="step-number">02</span><div class="step-icon">◇</div><h3>Izaberite</h3><p>Odaberite gotov paket ili sastavite putovanje.</p></article>
+            <article class="step-card"><span class="step-number">03</span><div class="step-icon">↗</div><h3>Rezervišite</h3><p>Unesite kontakt podatke i pošaljite zahtev za rezervaciju.</p></article>
+        </div>
+    </div>
+</section>
+{% endblock %}
