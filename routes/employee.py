@@ -1,4 +1,6 @@
 from flask import Blueprint, render_template, session, redirect, url_for, request, flash
+from datetime import datetime
+from sqlalchemy.exc import SQLAlchemyError
 from models import (
     db,
     AgencijskiAranzman,
@@ -66,11 +68,19 @@ def new_arrangement():
         Izleti.vreme_polaska_izleta.asc()
     ).all()
 
+    tipovi_izleta = IzletTip.query.order_by(
+    IzletTip.naziv_tipa_izleta.asc()
+    ).all()
+
+    vodici = Vodic.query.all()
+
     return render_template(
         "employee/arrangement_form.html",
         smestaji=smestaji,
         prevozi=prevozi,
-        izleti=izleti
+        izleti=izleti,
+        tipovi_izleta=tipovi_izleta,
+        vodici=vodici
     )
 
 @employee_bp.route("/catalog")
@@ -88,11 +98,11 @@ def catalog():
     jedinice = SmestajnaJedinica.query.all()
 
     prevoznici = Prevoznik.query.order_by(
-    Prevoznik.id_prevoznika.asc()
+        Prevoznik.id_prevoznika.asc()
     ).all()
 
     tipovi_prevoznika = PrevoznikTip.query.order_by(
-    PrevoznikTip.naziv_tipa_prevoznika.asc()
+        PrevoznikTip.naziv_tipa_prevoznika.asc()
     ).all()
 
     prevozi = Prevoz.query.order_by(
@@ -103,6 +113,12 @@ def catalog():
         Izleti.datum_izleta.asc()
     ).all()
 
+    tipovi_izleta = IzletTip.query.order_by(
+        IzletTip.naziv_tipa_izleta.asc()
+    ).all()
+
+    vodici = Vodic.query.all()
+
     return render_template(
         "employee/catalog.html",
         mesta=mesta,
@@ -111,7 +127,9 @@ def catalog():
         prevozi=prevozi,
         izleti=izleti,
         prevoznici=prevoznici,
-        tipovi_prevoznika=tipovi_prevoznika
+        tipovi_prevoznika=tipovi_prevoznika,
+        tipovi_izleta=tipovi_izleta,
+        vodici=vodici
     )
 @employee_bp.route("/catalog/places", methods=["POST"])
 def add_place():
@@ -220,4 +238,415 @@ def add_carrier():
 
     flash("Novi prevoznik je uspešno dodat.", "success")
 
+    return redirect(url_for("employee.catalog"), code=303)
+
+
+
+@employee_bp.route("/catalog/accommodations", methods=["POST"])
+def add_accommodation():
+
+    
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    
+    naziv_hotela = request.form.get("naziv_hotela", "").strip()
+    adresa_hotela = request.form.get("adresa_hotela", "").strip()
+    telefon_hotela = request.form.get("telefon_hotela", "").strip()
+    email_hotela = request.form.get("email_hotela", "").strip()
+    tip_smestaja = request.form.get("tip_smestaja", "").strip()
+    kategorija_smestaja = request.form.get("kategorija_smestaja", "").strip()
+    id_mesta = request.form.get("id_mesta", type=int)
+
+    
+    if not naziv_hotela or id_mesta is None:
+        flash("Morate uneti naziv objekta i izabrati mesto.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    
+    if (
+        len(naziv_hotela) > 150
+        or len(adresa_hotela) > 200
+        or len(telefon_hotela) > 30
+        or len(email_hotela) > 120
+        or len(tip_smestaja) > 50
+        or len(kategorija_smestaja) > 50
+    ):
+        flash("Neki od unetih podataka premašuje dozvoljenu dužinu.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    try:
+
+        
+        mesto = Mesto.query.filter_by(id_mesta=id_mesta).first()
+
+        if mesto is None:
+            flash("Izabrano mesto ne postoji.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        partner = TuristickiPartner.query.filter_by(
+            naziv_partnera=naziv_hotela,
+            vrsta_partnera="Hotel"
+        ).first()
+
+        
+        if partner is not None:
+
+            smestaj = Smestaj.query.filter_by(
+                id_partnera=partner.id_partnera
+            ).first()
+
+            if smestaj is not None:
+                flash("Ovaj smeštaj već postoji u katalogu.", "error")
+                return redirect(url_for("employee.catalog"))
+
+      
+        if partner is None:
+
+            partner = TuristickiPartner(
+                naziv_partnera=naziv_hotela,
+                adresa_partnera=adresa_hotela or None,
+                telefon_partnera=telefon_hotela or None,
+                email_partnera=email_hotela or None,
+                vrsta_partnera="Hotel",
+                sifra_zaposlenog=session["employee_id"]
+            )
+
+            db.session.add(partner)
+            db.session.flush()
+
+        
+        novi_smestaj = Smestaj(
+            id_partnera=partner.id_partnera,
+            id_mesta=mesto.id_mesta,
+            tip_smestaja=tip_smestaja or None,
+            kategorija_smestaja=kategorija_smestaja or None
+        )
+
+        db.session.add(novi_smestaj)
+
+        db.session.commit()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Greška prilikom dodavanja smeštaja.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    flash("Novi smeštaj je uspešno dodat.", "success")
+
+    return redirect(url_for("employee.catalog"), code=303)
+
+
+@employee_bp.route("/catalog/units", methods=["POST"])
+def add_accommodation_unit():
+
+    
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    
+    id_smestaja = request.form.get("id_smestaja", type=int)
+    oznaka_jedinice = request.form.get("oznaka_jedinice", "").strip()
+    tip_jedinice = request.form.get("tip_jedinice", "").strip()
+    kapacitet_jedinice = request.form.get("kapacitet_jedinice", type=int)
+    opis_jedinice = request.form.get("opis_jedinice", "").strip()
+
+   
+    if (
+        id_smestaja is None
+        or not oznaka_jedinice
+        or kapacitet_jedinice is None
+    ):
+        flash("Morate popuniti sva obavezna polja.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    
+    if len(oznaka_jedinice) > 20 or len(tip_jedinice) > 50:
+        flash("Uneti podaci premašuju dozvoljenu dužinu.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    
+    if kapacitet_jedinice <= 0:
+        flash("Kapacitet jedinice mora biti veći od nule.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    try:
+
+        
+        smestaj = Smestaj.query.filter_by(
+            id_smestaja=id_smestaja
+        ).first()
+
+        if smestaj is None:
+            flash("Izabrani smeštaj ne postoji.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        
+        postoji = SmestajnaJedinica.query.filter_by(
+            id_smestaja=id_smestaja,
+            oznaka_jedinice=oznaka_jedinice
+        ).first()
+
+        if postoji:
+            flash("Jedinica sa ovom oznakom već postoji u izabranom smeštaju.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        
+        nova_jedinica = SmestajnaJedinica(
+            id_smestaja=smestaj.id_smestaja,
+            oznaka_jedinice=oznaka_jedinice,
+            tip_jedinice=tip_jedinice or None,
+            kapacitet_jedinice=kapacitet_jedinice,
+            opis_jedinice=opis_jedinice or None
+        )
+
+        
+        db.session.add(nova_jedinica)
+        db.session.commit()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Greška prilikom dodavanja smeštajne jedinice.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    
+    flash("Smeštajna jedinica je uspešno dodata.", "success")
+
+    return redirect(url_for("employee.catalog"), code=303)
+
+@employee_bp.route("/catalog/transports", methods=["POST"])
+def add_transport():
+
+    
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    
+    id_prevoznika = request.form.get("id_prevoznika", type=int)
+    id_mesta_polaska = request.form.get("id_mesta_polaska", type=int)
+    id_mesta_dolaska = request.form.get("id_mesta_dolaska", type=int)
+
+    datum_polaska = request.form.get("datum_polaska_prevoza", "").strip()
+    vreme_polaska = request.form.get("vreme_polaska_prevoza", "").strip()
+
+    datum_dolaska = request.form.get("datum_dolaska_prevoza", "").strip()
+    vreme_dolaska = request.form.get("vreme_dolaska_prevoza", "").strip()
+
+    kapacitet = request.form.get("kapacitet_prevoza", type=int)
+
+    if (
+        id_prevoznika is None
+        or id_mesta_polaska is None
+        or id_mesta_dolaska is None
+        or not datum_polaska
+        or not vreme_polaska
+        or not datum_dolaska
+        or not vreme_dolaska
+        or kapacitet is None
+    ):
+        flash("Morate popuniti sva obavezna polja.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    
+    if kapacitet <= 0:
+        flash("Kapacitet prevoza mora biti veći od nule.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    
+    try:
+        polazak = datetime.strptime(
+            f"{datum_polaska} {vreme_polaska}",
+            "%Y-%m-%d %H:%M"
+        )
+
+        dolazak = datetime.strptime(
+            f"{datum_dolaska} {vreme_dolaska}",
+            "%Y-%m-%d %H:%M"
+        )
+
+    except ValueError:
+        flash("Uneti datumi ili vremena nisu ispravni.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    if dolazak <= polazak:
+        flash("Dolazak mora biti nakon polaska.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    try:
+
+        
+        prevoznik = Prevoznik.query.filter_by(
+            id_prevoznika=id_prevoznika
+        ).first()
+
+        if prevoznik is None:
+            flash("Izabrani prevoznik ne postoji.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        
+        mesto_polaska = Mesto.query.filter_by(
+            id_mesta=id_mesta_polaska
+        ).first()
+
+        if mesto_polaska is None:
+            flash("Izabrano mesto polaska ne postoji.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        
+        mesto_dolaska = Mesto.query.filter_by(
+            id_mesta=id_mesta_dolaska
+        ).first()
+
+        if mesto_dolaska is None:
+            flash("Izabrano mesto dolaska ne postoji.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        
+        postoji = Prevoz.query.filter_by(
+            id_prevoznika=id_prevoznika,
+            id_mesta_polaska=id_mesta_polaska,
+            id_mesta_dolaska=id_mesta_dolaska,
+            datum_polaska_prevoza=polazak.date(),
+            vreme_polaska_prevoza=polazak.time()
+        ).first()
+
+        if postoji:
+            flash("Ovaj prevoz već postoji u katalogu.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        
+        novi_prevoz = Prevoz(
+            id_prevoznika=prevoznik.id_prevoznika,
+            id_mesta_polaska=mesto_polaska.id_mesta,
+            id_mesta_dolaska=mesto_dolaska.id_mesta,
+            datum_polaska_prevoza=polazak.date(),
+            vreme_polaska_prevoza=polazak.time(),
+            datum_dolaska_prevoza=dolazak.date(),
+            vreme_dolaska_prevoza=dolazak.time(),
+            kapacitet_prevoza=kapacitet
+        )
+
+        
+        db.session.add(novi_prevoz)
+        db.session.commit()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Greška prilikom dodavanja prevoza.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    flash("Novi prevoz je uspešno dodat.", "success")
+
+    return redirect(url_for("employee.catalog"), code=303)
+
+
+@employee_bp.route("/catalog/excursions", methods=["POST"])
+def add_excursion():
+
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    naziv_izleta = request.form.get("naziv_izleta", "").strip()
+    opis_izleta = request.form.get("opis_izleta", "").strip()
+    datum_izleta = request.form.get("datum_izleta", "").strip()
+    vreme_polaska = request.form.get("vreme_polaska_izleta", "").strip()
+    maksimalan_broj_ucesnika = request.form.get("maksimalan_broj_ucesnika_izleta",type=int)
+    id_mesta = request.form.get("id_mesta", type=int)
+    id_tipa_izleta = request.form.get("id_tipa_izleta", type=int)
+    id_vodica = request.form.get("id_vodica", type=int)
+    id_prevoza = request.form.get("id_prevoza", type=int)
+
+    if (
+        not naziv_izleta
+        or not datum_izleta
+        or not vreme_polaska
+        or maksimalan_broj_ucesnika is None
+        or id_mesta is None
+        or id_tipa_izleta is None
+        or id_vodica is None
+        or id_prevoza is None
+    ):
+        flash("Morate popuniti sva obavezna polja.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    if len(naziv_izleta) > 150:
+        flash("Naziv izleta ne sme biti duži od 150 karaktera.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    if maksimalan_broj_ucesnika <= 0:
+        flash("Maksimalan broj učesnika mora biti veći od nule.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    try:
+        datum_vreme_izleta = datetime.strptime(
+            f"{datum_izleta} {vreme_polaska}",
+            "%Y-%m-%d %H:%M"
+        )
+
+    except ValueError:
+        flash("Uneti datum ili vreme izleta nisu ispravni.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    try:
+        mesto = Mesto.query.filter_by(
+            id_mesta=id_mesta
+        ).first()
+
+        if mesto is None:
+            flash("Izabrano mesto ne postoji.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        tip = IzletTip.query.filter_by(
+            id_tipa_izleta=id_tipa_izleta
+        ).first()
+
+        if tip is None:
+            flash("Izabrani tip izleta ne postoji.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        vodic = Vodic.query.filter_by(
+            id_vodica=id_vodica
+        ).first()
+
+        if vodic is None:
+            flash("Izabrani vodič ne postoji.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        prevoz = Prevoz.query.filter_by(
+            id_prevoza=id_prevoza
+        ).first()
+
+        if prevoz is None:
+            flash("Izabrani prevoz ne postoji.", "error")
+            return redirect(url_for("employee.catalog"))
+
+        if maksimalan_broj_ucesnika > prevoz.kapacitet_prevoza:
+            flash(
+                "Broj učesnika izleta ne može biti veći od kapaciteta prevoza.",
+                "error"
+            )
+            return redirect(url_for("employee.catalog"))
+
+        novi_izlet = Izleti(
+            naziv_izleta=naziv_izleta,
+            opis_izleta=opis_izleta or None,
+            datum_izleta=datum_vreme_izleta.date(),
+            vreme_polaska_izleta=datum_vreme_izleta.time(),
+            maksimalan_broj_ucesnika_izleta=maksimalan_broj_ucesnika,
+            id_mesta=mesto.id_mesta,
+            id_tipa_izleta=tip.id_tipa_izleta,
+            id_vodica=vodic.id_vodica,
+            id_prevoza=prevoz.id_prevoza,
+            sifra_zaposlenog=session["employee_id"]
+        )
+
+        db.session.add(novi_izlet)
+        db.session.commit()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Greška prilikom dodavanja izleta.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    flash("Novi izlet je uspešno dodat.", "success")
     return redirect(url_for("employee.catalog"), code=303)

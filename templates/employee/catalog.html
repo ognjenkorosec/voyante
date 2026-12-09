@@ -95,6 +95,95 @@
         <span>{{ smestaji|length }} zapisa</span>
     </div>
 
+<form method="POST" action="{{ url_for('employee.add_accommodation') }}">
+
+    <div class="form-grid">
+
+        <div class="form-field">
+            <label for="naziv_hotela">Naziv smeštajnog objekta</label>
+            <input
+                type="text"
+                id="naziv_hotela"
+                name="naziv_hotela"
+                maxlength="150"
+                required
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="id_mesta">Mesto</label>
+            <select id="id_mesta" name="id_mesta" required>
+                <option value="">Izaberite mesto</option>
+
+                {% for mesto in mesta %}
+                    <option value="{{ mesto.id_mesta }}">
+                        {{ mesto.naziv_mesta }}, {{ mesto.drzava_mesta }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="tip_smestaja">Tip smeštaja</label>
+            <select id="tip_smestaja" name="tip_smestaja">
+                <option value="">Izaberite tip</option>
+                <option value="Hotel">Hotel</option>
+                <option value="Resort">Resort</option>
+                <option value="Apartman">Apartman</option>
+                <option value="Hostel">Hostel</option>
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="kategorija_smestaja">Kategorija</label>
+            <input
+                type="text"
+                id="kategorija_smestaja"
+                name="kategorija_smestaja"
+                maxlength="50"
+                placeholder="Npr. 4 zvezdice"
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="adresa_hotela">Adresa</label>
+            <input
+                type="text"
+                id="adresa_hotela"
+                name="adresa_hotela"
+                maxlength="200"
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="telefon_hotela">Telefon</label>
+            <input
+                type="text"
+                id="telefon_hotela"
+                name="telefon_hotela"
+                maxlength="30"
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="email_hotela">Email</label>
+            <input
+                type="email"
+                id="email_hotela"
+                name="email_hotela"
+                maxlength="120"
+            >
+        </div>
+
+    </div>
+
+    <div class="form-actions">
+        <button type="submit">Dodaj smeštaj</button>
+    </div>
+
+</form>
+
     {% if smestaji %}
         <div class="arrangements-table-wrap">
             <table class="arrangements-table">
@@ -132,6 +221,77 @@
         <h3>Smeštajne jedinice</h3>
         <span>{{ jedinice|length }} zapisa</span>
     </div>
+
+<form method="POST" action="{{ url_for('employee.add_accommodation_unit') }}">
+
+    <div class="form-grid">
+
+        <div class="form-field">
+            <label for="id_smestaja">Smeštajni objekat</label>
+            <select id="id_smestaja" name="id_smestaja" required>
+                <option value="">Izaberite smeštaj</option>
+
+                {% for smestaj in smestaji %}
+                    <option value="{{ smestaj.id_smestaja }}">
+                        {{ smestaj.partner.naziv_partnera }}
+                        - {{ smestaj.mesto.naziv_mesta }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="oznaka_jedinice">Oznaka jedinice</label>
+            <input
+                type="text"
+                id="oznaka_jedinice"
+                name="oznaka_jedinice"
+                maxlength="20"
+                placeholder="Npr. R301"
+                required
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="tip_jedinice">Tip jedinice</label>
+            <input
+                type="text"
+                id="tip_jedinice"
+                name="tip_jedinice"
+                maxlength="50"
+                placeholder="Npr. Dvokrevetna soba"
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="kapacitet_jedinice">Kapacitet</label>
+            <input
+                type="number"
+                id="kapacitet_jedinice"
+                name="kapacitet_jedinice"
+                min="1"
+                step="1"
+                required
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="opis_jedinice">Opis jedinice</label>
+            <textarea
+                id="opis_jedinice"
+                name="opis_jedinice"
+                rows="3"
+            ></textarea>
+        </div>
+
+    </div>
+
+    <div class="form-actions">
+        <button type="submit">Dodaj smeštajnu jedinicu</button>
+    </div>
+
+</form>
 
     {% if jedinice %}
         <div class="arrangements-table-wrap">
@@ -290,6 +450,122 @@
         <span>{{ prevozi|length }} zapisa</span>
     </div>
 
+<form method="POST" action="{{ url_for('employee.add_transport') }}">
+
+    <div class="form-grid">
+
+        <div class="form-field">
+            <label for="id_prevoznika">Prevoznik</label>
+            <select id="id_prevoznika" name="id_prevoznika" required>
+                <option value="">Izaberite prevoznika</option>
+
+                {% for prevoznik in prevoznici %}
+                    <option value="{{ prevoznik.id_prevoznika }}">
+                        {{ prevoznik.partner.naziv_partnera }}
+                        - {{ prevoznik.tip.naziv_tipa_prevoznika }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="id_mesta_polaska">Mesto polaska</label>
+            <select
+                id="id_mesta_polaska"
+                name="id_mesta_polaska"
+                required
+            >
+                <option value="">Izaberite mesto</option>
+
+                {% for mesto in mesta %}
+                    <option value="{{ mesto.id_mesta }}">
+                        {{ mesto.naziv_mesta }}, {{ mesto.drzava_mesta }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="id_mesta_dolaska">Mesto dolaska</label>
+            <select
+                id="id_mesta_dolaska"
+                name="id_mesta_dolaska"
+                required
+            >
+                <option value="">Izaberite mesto</option>
+
+                {% for mesto in mesta %}
+                    <option value="{{ mesto.id_mesta }}">
+                        {{ mesto.naziv_mesta }}, {{ mesto.drzava_mesta }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="datum_polaska_prevoza">Datum polaska</label>
+            <input
+                type="date"
+                id="datum_polaska_prevoza"
+                name="datum_polaska_prevoza"
+                required
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="vreme_polaska_prevoza">Vreme polaska</label>
+            <input
+                type="time"
+                id="vreme_polaska_prevoza"
+                name="vreme_polaska_prevoza"
+                required
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="datum_dolaska_prevoza">Datum dolaska</label>
+            <input
+                type="date"
+                id="datum_dolaska_prevoza"
+                name="datum_dolaska_prevoza"
+                required
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="vreme_dolaska_prevoza">Vreme dolaska</label>
+            <input
+                type="time"
+                id="vreme_dolaska_prevoza"
+                name="vreme_dolaska_prevoza"
+                required
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="kapacitet_prevoza">Kapacitet</label>
+            <input
+                type="number"
+                id="kapacitet_prevoza"
+                name="kapacitet_prevoza"
+                min="1"
+                step="1"
+                required
+            >
+        </div>
+
+    </div>
+
+    <div class="form-actions">
+        <button type="submit">Dodaj prevoz</button>
+    </div>
+
+</form>
+
+
     {% if prevozi %}
         <div class="arrangements-table-wrap">
             <table class="arrangements-table">
@@ -334,6 +610,109 @@
         <span>{{ izleti|length }} zapisa</span>
     </div>
 
+<!-- IZLETI -->
+<section class="admin-panel">
+    <div class="panel-heading">
+        <h3>Izleti</h3>
+        <span>{{ izleti|length }} zapisa</span>
+    </div>
+
+    <!-- FORMA ZA DODAVANJE IZLETA -->
+    <form method="POST" action="{{ url_for('employee.add_excursion') }}">
+
+        <div class="form-grid">
+
+            <div class="form-field">
+                <label>Naziv izleta</label>
+                <input type="text" name="naziv_izleta" maxlength="150" required>
+            </div>
+
+            <div class="form-field">
+                <label>Destinacija</label>
+                <select name="id_mesta" required>
+                    <option value="">Izaberite mesto</option>
+                    {% for mesto in mesta %}
+                        <option value="{{ mesto.id_mesta }}">
+                            {{ mesto.naziv_mesta }}, {{ mesto.drzava_mesta }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Tip izleta</label>
+                <select name="id_tipa_izleta" required>
+                    <option value="">Izaberite tip izleta</option>
+                    {% for tip in tipovi_izleta %}
+                        <option value="{{ tip.id_tipa_izleta }}">
+                            {{ tip.naziv_tipa_izleta }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Vodič</label>
+                <select name="id_vodica" required>
+                    <option value="">Izaberite vodiča</option>
+                    {% for vodic in vodici %}
+                        <option value="{{ vodic.id_vodica }}">
+                            {{ vodic.partner.naziv_partnera }}
+                            — licenca: {{ vodic.broj_licence_vodica }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Prevoz</label>
+                <select name="id_prevoza" required>
+                    <option value="">Izaberite prevoz</option>
+                    {% for prevoz in prevozi %}
+                        <option value="{{ prevoz.id_prevoza }}">
+                            {{ prevoz.mesto_polaska.naziv_mesta }}
+                            →
+                            {{ prevoz.mesto_dolaska.naziv_mesta }}
+                            | {{ prevoz.datum_polaska_prevoza.strftime('%d.%m.%Y') }}
+                            | {{ prevoz.vreme_polaska_prevoza.strftime('%H:%M') }}
+                            | {{ prevoz.prevoznik.partner.naziv_partnera }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Datum izleta</label>
+                <input type="date" name="datum_izleta" required>
+            </div>
+
+            <div class="form-field">
+                <label>Vreme polaska</label>
+                <input type="time" name="vreme_polaska_izleta" required>
+            </div>
+
+            <div class="form-field">
+                <label>Maksimalan broj učesnika</label>
+                <input
+                    type="number"
+                    name="maksimalan_broj_ucesnika_izleta"
+                    min="1"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label>Opis izleta</label>
+                <textarea name="opis_izleta"></textarea>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Dodaj izlet</button>
+        </div>
+
+    </form>
     {% if izleti %}
         <div class="arrangements-table-wrap">
             <table class="arrangements-table">
@@ -367,3 +746,5 @@
 </section>
 
 {% endblock %}
+
+   
