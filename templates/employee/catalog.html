@@ -1,0 +1,369 @@
+
+{% extends "employee/base_employee.html" %}
+
+{% block title %}Voyante | Katalog{% endblock %}
+
+{% block page_heading %}Upravljanje katalogom{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-welcome">
+    <div>
+        <h2>Turistički katalog</h2>
+        <p>Pregled i upravljanje elementima turističke ponude.</p>
+    </div>
+</div>
+{% with poruke = get_flashed_messages(with_categories=true) %}
+    {% if poruke %}
+        <div class="flash-messages">
+            {% for kategorija, poruka in poruke %}
+                <p class="flash-message {{ kategorija }}">
+                    {{ poruka }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<!-- MESTA -->
+<section class="admin-panel">
+    <div class="panel-heading">
+        <h3>Mesta</h3>
+        <span>{{ mesta|length }} zapisa</span>
+    </div>
+    <form method="POST" action="{{ url_for('employee.add_place') }}">
+
+    <div class="form-grid">
+
+        <div class="form-field">
+            <label for="naziv_mesta">Naziv mesta</label>
+            <input
+                type="text"
+                id="naziv_mesta"
+                name="naziv_mesta"
+                maxlength="100"
+                required
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="drzava_mesta">Država</label>
+            <input
+                type="text"
+                id="drzava_mesta"
+                name="drzava_mesta"
+                maxlength="100"
+                required
+            >
+        </div>
+
+    </div>
+
+    <div class="form-actions">
+        <button type="submit">Dodaj mesto</button>
+    </div>
+
+</form>
+    {% if mesta %}
+        <div class="arrangements-table-wrap">
+            <table class="arrangements-table">
+                <thead>
+                    <tr>
+                        <th>Naziv mesta</th>
+                        <th>Država</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mesto in mesta %}
+                    <tr>
+                        <td>{{ mesto.naziv_mesta }}</td>
+                        <td>{{ mesto.drzava_mesta }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Trenutno nema unetih mesta.</p>
+    {% endif %}
+</section>
+
+<!-- SMESTAJI -->
+<section class="admin-panel">
+    <div class="panel-heading">
+        <h3>Smeštaji</h3>
+        <span>{{ smestaji|length }} zapisa</span>
+    </div>
+
+    {% if smestaji %}
+        <div class="arrangements-table-wrap">
+            <table class="arrangements-table">
+                <thead>
+                    <tr>
+                        <th>Naziv objekta</th>
+                        <th>Destinacija</th>
+                        <th>Tip</th>
+                        <th>Kategorija</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for smestaj in smestaji %}
+                    <tr>
+                        <td>{{ smestaj.partner.naziv_partnera }}</td>
+                        <td>
+                            {{ smestaj.mesto.naziv_mesta }},
+                            {{ smestaj.mesto.drzava_mesta }}
+                        </td>
+                        <td>{{ smestaj.tip_smestaja or "-" }}</td>
+                        <td>{{ smestaj.kategorija_smestaja or "-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Trenutno nema unetih smeštaja.</p>
+    {% endif %}
+</section>
+
+<!-- SMESTAJNE JEDINICE -->
+<section class="admin-panel">
+    <div class="panel-heading">
+        <h3>Smeštajne jedinice</h3>
+        <span>{{ jedinice|length }} zapisa</span>
+    </div>
+
+    {% if jedinice %}
+        <div class="arrangements-table-wrap">
+            <table class="arrangements-table">
+                <thead>
+                    <tr>
+                        <th>Smeštaj</th>
+                        <th>Oznaka</th>
+                        <th>Tip jedinice</th>
+                        <th>Kapacitet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for jedinica in jedinice %}
+                    <tr>
+                        <td>
+                            {{ jedinica.smestaj.partner.naziv_partnera }}
+                        </td>
+                        <td>{{ jedinica.oznaka_jedinice }}</td>
+                        <td>{{ jedinica.tip_jedinice or "-" }}</td>
+                        <td>{{ jedinica.kapacitet_jedinice }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Trenutno nema unetih smeštajnih jedinica.</p>
+    {% endif %}
+</section>
+
+<!-- PREVOZNICI -->
+<section class="admin-panel">
+
+    <div class="panel-heading">
+        <h3>Prevoznici</h3>
+        <span>{{ prevoznici|length }} zapisa</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('employee.add_carrier') }}">
+
+        <div class="form-grid">
+
+            <div class="form-field">
+                <label for="naziv_partnera">Naziv kompanije</label>
+                <input
+                    type="text"
+                    id="naziv_partnera"
+                    name="naziv_partnera"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="id_tipa_prevoznika">Tip prevoznika</label>
+                <select
+                    id="id_tipa_prevoznika"
+                    name="id_tipa_prevoznika"
+                    required
+                >
+                    <option value="">Izaberite tip</option>
+
+                    {% for tip in tipovi_prevoznika %}
+                        <option value="{{ tip.id_tipa_prevoznika }}">
+                            {{ tip.naziv_tipa_prevoznika }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="adresa_partnera">Adresa</label>
+                <input
+                    type="text"
+                    id="adresa_partnera"
+                    name="adresa_partnera"
+                    maxlength="200"
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="telefon_partnera">Telefon</label>
+                <input
+                    type="text"
+                    id="telefon_partnera"
+                    name="telefon_partnera"
+                    maxlength="30"
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="email_partnera">Email</label>
+                <input
+                    type="email"
+                    id="email_partnera"
+                    name="email_partnera"
+                    maxlength="120"
+                >
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Dodaj prevoznika</button>
+        </div>
+
+    </form>
+
+    {% if prevoznici %}
+
+        <div class="arrangements-table-wrap">
+            <table class="arrangements-table">
+                <thead>
+                    <tr>
+                        <th>Naziv kompanije</th>
+                        <th>Tip prevoza</th>
+                        <th>Telefon</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for prevoznik in prevoznici %}
+                    <tr>
+                        <td>
+                            {{ prevoznik.partner.naziv_partnera }}
+                        </td>
+                        <td>
+                            {{ prevoznik.tip.naziv_tipa_prevoznika }}
+                        </td>
+                        <td>
+                            {{ prevoznik.partner.telefon_partnera or "-" }}
+                        </td>
+                        <td>
+                            {{ prevoznik.partner.email_partnera or "-" }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+        <p>Trenutno nema unetih prevoznika.</p>
+    {% endif %}
+
+</section>
+
+
+<!-- PREVOZI -->
+<section class="admin-panel">
+    <div class="panel-heading">
+        <h3>Prevozi</h3>
+        <span>{{ prevozi|length }} zapisa</span>
+    </div>
+
+    {% if prevozi %}
+        <div class="arrangements-table-wrap">
+            <table class="arrangements-table">
+                <thead>
+                    <tr>
+                        <th>Prevoznik</th>
+                        <th>Relacija</th>
+                        <th>Datum polaska</th>
+                        <th>Kapacitet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prevoz in prevozi %}
+                    <tr>
+                        <td>
+                            {{ prevoz.prevoznik.partner.naziv_partnera }}
+                        </td>
+                        <td>
+                            {{ prevoz.mesto_polaska.naziv_mesta }}
+                            →
+                            {{ prevoz.mesto_dolaska.naziv_mesta }}
+                        </td>
+                        <td>
+                            {{ prevoz.datum_polaska_prevoza.strftime('%d.%m.%Y') }}
+                            {{ prevoz.vreme_polaska_prevoza.strftime('%H:%M') }}
+                        </td>
+                        <td>{{ prevoz.kapacitet_prevoza }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Trenutno nema unetih prevoza.</p>
+    {% endif %}
+</section>
+
+<!-- IZLETI -->
+<section class="admin-panel">
+    <div class="panel-heading">
+        <h3>Izleti</h3>
+        <span>{{ izleti|length }} zapisa</span>
+    </div>
+
+    {% if izleti %}
+        <div class="arrangements-table-wrap">
+            <table class="arrangements-table">
+                <thead>
+                    <tr>
+                        <th>Naziv izleta</th>
+                        <th>Destinacija</th>
+                        <th>Tip</th>
+                        <th>Datum</th>
+                        <th>Vodič</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for izlet in izleti %}
+                    <tr>
+                        <td>{{ izlet.naziv_izleta }}</td>
+                        <td>{{ izlet.mesto.naziv_mesta }}</td>
+                        <td>{{ izlet.tip.naziv_tipa_izleta }}</td>
+                        <td>
+                            {{ izlet.datum_izleta.strftime('%d.%m.%Y') }}
+                        </td>
+                        <td>{{ izlet.vodic.partner.naziv_partnera }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Trenutno nema unetih izleta.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

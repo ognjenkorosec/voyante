@@ -1,0 +1,220 @@
+
+{% extends "employee/base_employee.html" %}
+
+{% block title %}Voyante | Novi aranžman{% endblock %}
+
+{% block page_heading %}Kreiranje aranžmana{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-welcome">
+    <div>
+        <h2>Novi turistički aranžman</h2>
+        <p>Unesite podatke i definišite sadržaj turističkog paketa.</p>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('employee.new_arrangement') }}">
+
+    <section class="admin-panel">
+        <h3>Osnovni podaci</h3>
+
+        <div class="form-grid">
+
+            <div class="form-field">
+                <label for="naziv_aranzmana">Naziv aranžmana</label>
+                <input
+                    type="text"
+                    id="naziv_aranzmana"
+                    name="naziv_aranzmana"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="cena_aranzmana">Cena (€)</label>
+                <input
+                    type="number"
+                    id="cena_aranzmana"
+                    name="cena_aranzmana"
+                    min="0.01"
+                    step="0.01"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="opis_aranzmana">Opis aranžmana</label>
+                <textarea
+                    id="opis_aranzmana"
+                    name="opis_aranzmana"
+                    rows="4"
+                ></textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="id_smestaja">Smeštaj</label>
+                <select id="id_smestaja" name="id_smestaja" required>
+                    <option value="">Izaberite smeštaj</option>
+
+                    {% for smestaj in smestaji %}
+                        <option value="{{ smestaj.id_smestaja }}">
+                            {{ smestaj.partner.naziv_partnera }}
+                            - {{ smestaj.mesto.naziv_mesta }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="admin-panel">
+        <h3>Datumi</h3>
+
+        <div class="form-grid">
+
+            <div class="form-field">
+                <label for="datum_pocetka_prodaje_aranzmana">
+                    Početak prodaje
+                </label>
+                <input
+                    type="date"
+                    id="datum_pocetka_prodaje_aranzmana"
+                    name="datum_pocetka_prodaje_aranzmana"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="datum_zavrsetka_prodaje_aranzmana">
+                    Završetak prodaje
+                </label>
+                <input
+                    type="date"
+                    id="datum_zavrsetka_prodaje_aranzmana"
+                    name="datum_zavrsetka_prodaje_aranzmana"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="datum_polaska_aranzmana">
+                    Datum polaska
+                </label>
+                <input
+                    type="date"
+                    id="datum_polaska_aranzmana"
+                    name="datum_polaska_aranzmana"
+                    required
+                >
+            </div>
+
+            <div class="form-field">
+                <label for="datum_povratka_aranzmana">
+                    Datum povratka
+                </label>
+                <input
+                    type="date"
+                    id="datum_povratka_aranzmana"
+                    name="datum_povratka_aranzmana"
+                    required
+                >
+            </div>
+
+        </div>
+    </section>
+
+    <section class="admin-panel">
+        <h3>Prevoz</h3>
+        <p>Izaberite prevoze koji su deo aranžmana.</p>
+
+        {% if prevozi %}
+
+            <div class="option-list">
+                {% for prevoz in prevozi %}
+
+                    <label class="option-item">
+                        <input
+                            type="checkbox"
+                            name="prevozi"
+                            value="{{ prevoz.id_prevoza }}"
+                        >
+
+                        <span>
+                            <strong>
+                                {{ prevoz.mesto_polaska.naziv_mesta }}
+                                → 
+                                {{ prevoz.mesto_dolaska.naziv_mesta }}
+                            </strong>
+
+                            <small>
+                                {{ prevoz.prevoznik.partner.naziv_partnera }}
+                                |
+                                {{ prevoz.datum_polaska_prevoza.strftime('%d.%m.%Y') }}
+                                {{ prevoz.vreme_polaska_prevoza.strftime('%H:%M') }}
+                            </small>
+                        </span>
+                    </label>
+
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <p>Trenutno nema dostupnih prevoza u bazi.</p>
+        {% endif %}
+
+    </section>
+
+    <section class="admin-panel">
+        <h3>Izleti</h3>
+        <p>Izaberite izlete koji su deo aranžmana.</p>
+
+        {% if izleti %}
+
+            <div class="option-list">
+                {% for izlet in izleti %}
+
+                    <label class="option-item">
+                        <input
+                            type="checkbox"
+                            name="izleti"
+                            value="{{ izlet.id_izleta }}"
+                        >
+
+                        <span>
+                            <strong>{{ izlet.naziv_izleta }}</strong>
+
+                            <small>
+                                {{ izlet.mesto.naziv_mesta }}
+                                |
+                                {{ izlet.datum_izleta.strftime('%d.%m.%Y') }}
+                                {{ izlet.vreme_polaska_izleta.strftime('%H:%M') }}
+                            </small>
+                        </span>
+                    </label>
+
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <p>Trenutno nema dostupnih izleta u bazi.</p>
+        {% endif %}
+
+    </section>
+
+    <div class="form-actions">
+        <a href="{{ url_for('employee.arrangements') }}">
+            Odustani
+        </a>
+
+        <button type="submit">
+            Sačuvaj aranžman
+        </button>
+    </div>
+
+</form>
+
+{% endblock %}
