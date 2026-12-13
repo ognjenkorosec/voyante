@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, session, redirect, url_for, request, flash
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from sqlalchemy.exc import SQLAlchemyError
 from models import (
     db,
@@ -49,7 +50,6 @@ def arrangements():
         "employee/arrangements.html",
         aranzmani=aranzmani
     )
-
 @employee_bp.route("/arrangements/new")
 def new_arrangement():
 
@@ -59,29 +59,125 @@ def new_arrangement():
     smestaji = Smestaj.query.all()
 
     prevozi = Prevoz.query.order_by(
-        Prevoz.datum_polaska_prevoza.asc(),
-        Prevoz.vreme_polaska_prevoza.asc()
+        Prevoz.datum_polaska_prevoza.asc()
     ).all()
 
     izleti = Izleti.query.order_by(
-        Izleti.datum_izleta.asc(),
-        Izleti.vreme_polaska_izleta.asc()
+        Izleti.datum_izleta.asc()
     ).all()
-
-    tipovi_izleta = IzletTip.query.order_by(
-    IzletTip.naziv_tipa_izleta.asc()
-    ).all()
-
-    vodici = Vodic.query.all()
 
     return render_template(
         "employee/arrangement_form.html",
         smestaji=smestaji,
         prevozi=prevozi,
-        izleti=izleti,
-        tipovi_izleta=tipovi_izleta,
-        vodici=vodici
+        izleti=izleti
     )
+
+@employee_bp.route("/arrangements/new", methods=["POST"])
+def add_arrangement():
+
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    naziv = request.form.get("naziv_aranzmana", "").strip()
+    opis = request.form.get("opis_aranzmana", "").strip()
+    cena = request.form.get("cena_aranzmana", "").strip()
+    id_smestaja = request.form.get("id_smestaja", type=int)
+    datum_pocetka = request.form.get("datum_pocetka_prodaje_aranzmana")
+    datum_zavrsetka = request.form.get("datum_zavrsetka_prodaje_aranzmana")
+    datum_polaska = request.form.get("datum_polaska_aranzmana")
+    datum_povratka = request.form.get("datum_povratka_aranzmana")
+    id_prevoza = request.form.getlist("prevozi", type=int)
+    id_izleta = request.form.getlist("izleti", type=int)
+
+    # Provera obaveznih podataka
+    if not naziv or not cena or id_smestaja is None:
+        flash("Morate popuniti obavezna polja.", "error")
+        return redirect(url_for("employee.new_arrangement"))
+
+    if len(naziv) > 150:
+        flash("Naziv aranžmana ne sme biti duži od 150 karaktera.", "error")
+        return redirect(url_for("employee.new_arrangement"))
+
+    try:
+        cena = Decimal(cena)
+
+        datum_pocetka = datetime.strptime(datum_pocetka, "%Y-%m-%d").date()
+        datum_zavrsetka = datetime.strptime(datum_zavrsetka, "%Y-%m-%d").date()
+        datum_polaska = datetime.strptime(datum_polaska, "%Y-%m-%d").date()
+        datum_povratka = datetime.strptime(datum_povratka, "%Y-%m-%d").date()
+
+    except (ValueError, InvalidOperation):
+        flash("Proverite unetu cenu i datume.", "error")
+        return redirect(url_for("employee.new_arrangement"))
+
+    if cena <= 0:
+        flash("Cena aranžmana mora biti veća od nule.", "error")
+        return redirect(url_for("employee.new_arrangement"))
+
+    if datum_zavrsetka < datum_pocetka or datum_povratka < datum_polaska:
+        flash("Uneti datumi nisu ispravni.", "error")
+        return redirect(url_for("employee.new_arrangement"))
+
+    
+    smestaj = Smestaj.query.filter_by(
+        id_smestaja=id_smestaja
+    ).first()
+
+    prevozi = Prevoz.query.filter(
+        Prevoz.id_prevoza.in_(id_prevoza)
+    ).all()
+
+    izleti = Izleti.query.filter(
+        Izleti.id_izleta.in_(id_izleta)
+    ).all()
+
+    if (
+        smestaj is None
+        or len(prevozi) != len(id_prevoza)
+        or len(izleti) != len(id_izleta)
+    ):
+        flash("Izabrani podaci ne postoje u bazi.", "error")
+        return redirect(url_for("employee.new_arrangement"))
+
+    try:
+        novi_aranzman = AgencijskiAranzman(
+            naziv_aranzmana=naziv,
+            opis_aranzmana=opis or None,
+            id_smestaja=smestaj.id_smestaja,
+            cena_aranzmana=cena,
+            datum_pocetka_prodaje_aranzmana=datum_pocetka,
+            datum_zavrsetka_prodaje_aranzmana=datum_zavrsetka,
+            datum_polaska_aranzmana=datum_polaska,
+            datum_povratka_aranzmana=datum_povratka,
+            sifra_zaposlenog=session["employee_id"]
+        )
+
+        db.session.add(novi_aranzman)
+        db.session.flush()
+
+        for prevoz in prevozi:
+            db.session.add(AranzmanPrevoz(
+                id_aranzmana=novi_aranzman.id_aranzmana,
+                id_prevoza=prevoz.id_prevoza
+            ))
+
+        for izlet in izleti:
+            db.session.add(AranzmanIzleti(
+                id_aranzmana=novi_aranzman.id_aranzmana,
+                id_izleta=izlet.id_izleta
+            ))
+
+        db.session.commit()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Greška prilikom kreiranja aranžmana.", "error")
+        return redirect(url_for("employee.new_arrangement"))
+
+    flash("Novi aranžman je uspešno kreiran.", "success")
+
+    return redirect(url_for("employee.arrangements"), code=303)
 
 @employee_bp.route("/catalog")
 def catalog():
@@ -180,6 +276,7 @@ def add_carrier():
     telefon_partnera = request.form.get("telefon_partnera", "").strip()
     email_partnera = request.form.get("email_partnera", "").strip()
     id_tipa_prevoznika = request.form.get("id_tipa_prevoznika", type=int)
+
     if not naziv_partnera or id_tipa_prevoznika is None:
         flash("Morate uneti naziv kompanije i tip prevoznika.", "error")
         return redirect(url_for("employee.catalog"))
@@ -425,10 +522,8 @@ def add_transport():
     id_prevoznika = request.form.get("id_prevoznika", type=int)
     id_mesta_polaska = request.form.get("id_mesta_polaska", type=int)
     id_mesta_dolaska = request.form.get("id_mesta_dolaska", type=int)
-
     datum_polaska = request.form.get("datum_polaska_prevoza", "").strip()
     vreme_polaska = request.form.get("vreme_polaska_prevoza", "").strip()
-
     datum_dolaska = request.form.get("datum_dolaska_prevoza", "").strip()
     vreme_dolaska = request.form.get("vreme_dolaska_prevoza", "").strip()
 

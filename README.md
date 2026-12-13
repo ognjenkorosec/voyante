@@ -18,6 +18,42 @@ Currently under development.
 - HTML, CSS, JavaScript
 - Jinja2
 
+## Implemented Features
+
+### Database and Application Setup
+
+- Designed and implemented a relational database structure consisting of 19 tables.
+- Created SQLAlchemy models and defined database relationships.
+- Configured the Flask application and established a connection to the MariaDB database.
+- Organized the application into separate client and employee interfaces.
+- Initialized the Git repository and connected it to GitHub.
+
+### Employee Interface
+
+- Implemented employee authentication and session-based access control.
+- Created an employee dashboard and catalog management interface.
+- Implemented the display of existing catalog records (READ).
+- Implemented the creation of new catalog records (CREATE) for:
+  - Destinations
+  - Accommodations
+  - Accommodation units
+  - Transport providers
+  - Transport services
+  - Excursions
+
+## Currently Working On
+
+- Developing the management functionality for travel arrangements.
+- Implementing the remaining CRUD operations for the main business entities.
+- Improving validation and handling of application data.
+
+## Upcoming Work
+
+- Completing travel arrangement management (CREATE, READ, UPDATE, DELETE).
+- Developing and improving the client-facing interface.
+- Implementing reservation management functionality.
+- Testing the application and improving its overall reliability.
+
 ## Test Data Notice
 
 All data used in this project is fictional and intended exclusively for development, testing, and demonstration purposes.
@@ -27,27 +63,3 @@ Names, JMBG numbers, email addresses, phone numbers, companies, accommodations, 
 Serbian personal identification number (JMBG) values are intentionally invalid placeholders and must not be interpreted or used as real personal identification numbers.
 
 All prices, dates, routes, and travel arrangements are illustrative and do not represent actual commercial offers.
-
-## Current Progress
-
-The initial project structure has been created, and the Flask application has been successfully connected to the MariaDB database.
-
-The following tasks have been completed:
-
-- Defined the database structure consisting of 19 tables.
-- Created SQLAlchemy models and database relationships.
-- Configured the Flask application and database connection.
-- Set up separate directories for the client and employee interfaces.
-- Initialized the Git repository and connected it to GitHub.
-
-## Currently Working On
-
-- Developing the `seed.py` script to populate the database with fictional test data.
-- Preparing the database for subsequent development and testing of application functionality.
-
-## Upcoming Work
-
-- Implementing data retrieval (READ) functionality.
-- Developing the client-facing interface.
-- Developing the employee administration interface.
-- Implementing the remaining application functionality.
