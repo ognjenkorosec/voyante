@@ -162,98 +162,142 @@
 
     <section class="admin-panel">
 
-        <h3>Prevoz</h3>
-        <p>Izaberite prevoze koji su deo aranžmana.</p>
+    <h3>Prevoz</h3>
 
-        {% if prevozi %}
+    <p>Izaberite prevoze koji su deo aranžmana.</p>
 
-            <div class="option-list">
+    {% if prevozi %}
 
-                {% for prevoz in prevozi %}
+        <div class="form-field">
 
-                    <label class="option-item">
+            <label for="pretraga-prevoza">Pretraži prevoz</label>
 
-                        <input
-                            type="checkbox"
-                            name="prevozi"
-                            value="{{ prevoz.id_prevoza }}"
-                            {% if prevoz.id_prevoza in izabrani_prevozi %}checked{% endif %}
-                        >
+            <input
+                type="search"
+                id="pretraga-prevoza"
+                placeholder="Relacija, prevoznik ili datum..."
+            >
 
-                        <span>
-                            <strong>
-                                {{ prevoz.mesto_polaska.naziv_mesta }}
-                                →
-                                {{ prevoz.mesto_dolaska.naziv_mesta }}
-                            </strong>
+        </div>
 
-                            <small>
-                                {{ prevoz.prevoznik.partner.naziv_partnera }}
-                                |
-                                {{ prevoz.datum_polaska_prevoza.strftime('%d.%m.%Y') }}
-                                {{ prevoz.vreme_polaska_prevoza.strftime('%H:%M') }}
-                            </small>
-                        </span>
+        <div class="option-list" id="lista-prevoza">
 
-                    </label>
+            {% for prevoz in prevozi %}
 
-                {% endfor %}
+                <label
+                    class="option-item"
+                    data-search="{{ prevoz.mesto_polaska.naziv_mesta }} {{ prevoz.mesto_dolaska.naziv_mesta }} {{ prevoz.prevoznik.partner.naziv_partnera }} {{ prevoz.datum_polaska_prevoza.strftime('%d.%m.%Y') }} {{ prevoz.vreme_polaska_prevoza.strftime('%H:%M') }}"
+                >
 
-            </div>
+                    <input
+                        type="checkbox"
+                        name="prevozi"
+                        value="{{ prevoz.id_prevoza }}"
+                        {% if prevoz.id_prevoza in izabrani_prevozi %}checked{% endif %}
+                    >
 
-        {% else %}
+                    <span>
 
-            <p>Trenutno nema dostupnih prevoza u bazi.</p>
+                        <strong>
+                            {{ prevoz.mesto_polaska.naziv_mesta }}
+                            →
+                            {{ prevoz.mesto_dolaska.naziv_mesta }}
+                        </strong>
 
-        {% endif %}
+                        <small>
+                            {{ prevoz.prevoznik.partner.naziv_partnera }}
+                            |
+                            {{ prevoz.datum_polaska_prevoza.strftime('%d.%m.%Y') }}
+                            {{ prevoz.vreme_polaska_prevoza.strftime('%H:%M') }}
+                        </small>
+
+                    </span>
+
+                </label>
+
+            {% endfor %}
+
+        </div>
+
+        <p id="nema-prevoza" hidden>
+            Nema prevoza koji odgovaraju pretrazi.
+        </p>
+
+    {% else %}
+
+        <p>Trenutno nema dostupnih prevoza u bazi.</p>
+
+    {% endif %}
 
     </section>
 
 
     <section class="admin-panel">
 
-        <h3>Izleti</h3>
-        <p>Izaberite izlete koji su deo aranžmana.</p>
+    <h3>Izleti</h3>
 
-        {% if izleti %}
+    <p>Izaberite izlete koji su deo aranžmana.</p>
 
-            <div class="option-list">
+    {% if izleti %}
 
-                {% for izlet in izleti %}
+        <div class="form-field">
 
-                    <label class="option-item">
+            <label for="pretraga-izleta">Pretraži izlete</label>
 
-                        <input
-                            type="checkbox"
-                            name="izleti"
-                            value="{{ izlet.id_izleta }}"
-                            {% if izlet.id_izleta in izabrani_izleti %}checked{% endif %}
-                        >
+            <input
+                type="search"
+                id="pretraga-izleta"
+                placeholder="Naziv, destinacija, vodič ili datum..."
+            >
 
-                        <span>
-                            <strong>{{ izlet.naziv_izleta }}</strong>
+        </div>
 
-                            <small>
-                                {{ izlet.mesto.naziv_mesta }}
-                                |
-                                {{ izlet.datum_izleta.strftime('%d.%m.%Y') }}
-                                {{ izlet.vreme_polaska_izleta.strftime('%H:%M') }}
-                            </small>
-                        </span>
+        <div class="option-list" id="lista-izleta">
 
-                    </label>
+            {% for izlet in izleti %}
 
-                {% endfor %}
+                <label
+                    class="option-item"
+                    data-search="{{ izlet.naziv_izleta }} {{ izlet.mesto.naziv_mesta }} {{ izlet.vodic.partner.naziv_partnera }} {{ izlet.tip.naziv_tipa_izleta }} {{ izlet.datum_izleta.strftime('%d.%m.%Y') }} {{ izlet.vreme_polaska_izleta.strftime('%H:%M') }}"
+                >
 
-            </div>
+                    <input
+                        type="checkbox"
+                        name="izleti"
+                        value="{{ izlet.id_izleta }}"
+                        {% if izlet.id_izleta in izabrani_izleti %}checked{% endif %}
+                    >
 
-        {% else %}
+                    <span>
 
-            <p>Trenutno nema dostupnih izleta u bazi.</p>
+                        <strong>{{ izlet.naziv_izleta }}</strong>
 
-        {% endif %}
+                        <small>
+                            {{ izlet.mesto.naziv_mesta }}
+                            |
+                            {{ izlet.datum_izleta.strftime('%d.%m.%Y') }}
+                            {{ izlet.vreme_polaska_izleta.strftime('%H:%M') }}
+                        </small>
 
-    </section>
+                    </span>
+
+                </label>
+
+            {% endfor %}
+
+        </div>
+
+        <p id="nema-izleta" hidden>
+            Nema izleta koji odgovaraju pretrazi.
+        </p>
+
+    {% else %}
+
+        <p>Trenutno nema dostupnih izleta u bazi.</p>
+
+    {% endif %}
+
+</section>
 
 
     <div class="form-actions">
@@ -269,5 +313,61 @@
     </div>
 
 </form>
+
+<script>
+
+    function podesiPretragu(inputId, listaId, porukaId) {
+
+        const polje = document.getElementById(inputId);
+
+        if (!polje) {
+            return;
+        }
+
+        const opcije = document.querySelectorAll(
+            "#" + listaId + " .option-item"
+        );
+
+        const poruka = document.getElementById(porukaId);
+
+        polje.addEventListener("input", function() {
+
+            const unos = polje.value.toLowerCase().trim();
+
+            let brojRezultata = 0;
+
+            opcije.forEach(function(opcija) {
+
+                const tekst = opcija.dataset.search.toLowerCase();
+
+                const prikazi = tekst.includes(unos);
+
+                opcija.style.display = prikazi ? "" : "none";
+
+                if (prikazi) {
+                    brojRezultata++;
+                }
+
+            });
+
+            poruka.hidden = brojRezultata > 0;
+
+        });
+
+    }
+
+    podesiPretragu(
+        "pretraga-prevoza",
+        "lista-prevoza",
+        "nema-prevoza"
+    );
+
+    podesiPretragu(
+        "pretraga-izleta",
+        "lista-izleta",
+        "nema-izleta"
+    );
+
+</script>
 
 {% endblock %}

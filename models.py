@@ -3,10 +3,6 @@ from flask_sqlalchemy import SQLAlchemy
 db = SQLAlchemy()
 
 
-# ======================================================================
-# GRUPA 1: tabele bez stranih ključeva
-# ======================================================================
-
 class Mesto(db.Model):
     __tablename__ = "mesto"
 

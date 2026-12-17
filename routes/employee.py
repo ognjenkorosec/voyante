@@ -82,11 +82,16 @@ def new_arrangement():
         Izleti.datum_izleta.asc()
     ).all()
 
+    jedinice = SmestajnaJedinica.query.order_by(
+    SmestajnaJedinica.oznaka_jedinice.asc()
+    ).all()
+
     return render_template(
         "employee/arrangement_form.html",
         smestaji=smestaji,
         prevozi=prevozi,
-        izleti=izleti
+        izleti=izleti,
+        jedinice=jedinice,
     )
 
 @employee_bp.route("/arrangements/new", methods=["POST"])
@@ -105,9 +110,10 @@ def add_arrangement():
     datum_povratka = request.form.get("datum_povratka_aranzmana")
     id_prevoza = request.form.getlist("prevozi", type=int)
     id_izleta = request.form.getlist("izleti", type=int)
+    id_jedinice = request.form.getlist("jedinice", type=int)
 
     
-    if not naziv or not cena or id_smestaja is None:
+    if not id_jedinice or not naziv or not cena or id_smestaja is None:
         flash("Morate popuniti obavezna polja.", "error")
         return redirect(url_for("employee.new_arrangement"))
 
@@ -140,6 +146,11 @@ def add_arrangement():
         id_smestaja=id_smestaja
     ).first()
 
+    jedinice = SmestajnaJedinica.query.filter(
+        SmestajnaJedinica.id_jedinice.in_(id_jedinice),
+        SmestajnaJedinica.id_smestaja == id_smestaja
+    ).all()
+
     prevozi = Prevoz.query.filter(
         Prevoz.id_prevoza.in_(id_prevoza)
     ).all()
@@ -152,6 +163,7 @@ def add_arrangement():
         smestaj is None
         or len(prevozi) != len(id_prevoza)
         or len(izleti) != len(id_izleta)
+        or len(jedinice)!= len(id_jedinice)
     ):
         flash("Izabrani podaci ne postoje u bazi.", "error")
         return redirect(url_for("employee.new_arrangement"))
@@ -171,7 +183,12 @@ def add_arrangement():
 
         db.session.add(novi_aranzman)
         db.session.flush()
+        for jedinica in jedinice:
 
+            db.session.add(AranzmanJedinice(
+                id_aranzmana=novi_aranzman.id_aranzmana,
+                id_jedinice=jedinica.id_jedinice
+    ))
         for prevoz in prevozi:
             db.session.add(AranzmanPrevoz(
                 id_aranzmana=novi_aranzman.id_aranzmana,
@@ -814,6 +831,60 @@ def add_excursion():
         return redirect(url_for("employee.catalog"))
 
     flash("Novi izlet je uspešno dodat.", "success")
+    return redirect(url_for("employee.catalog"), code=303)
+
+
+@employee_bp.route("/catalog/guides", methods=["POST"])
+def add_guide():
+
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    naziv_vodica = request.form.get("naziv_vodica", "").strip()
+    broj_licence = request.form.get("broj_licence_vodica", "").strip()
+
+    if not naziv_vodica or not broj_licence:
+        flash("Morate uneti ime vodiča i broj licence.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    if len(naziv_vodica) > 150 or len(broj_licence) > 50:
+        flash("Uneti podaci premašuju dozvoljenu dužinu.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    postoji = Vodic.query.filter_by(
+        broj_licence_vodica=broj_licence
+    ).first()
+
+    if postoji:
+        flash("Vodič sa ovom licencom već postoji.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    try:
+
+        novi_partner = TuristickiPartner(
+            naziv_partnera=naziv_vodica,
+            vrsta_partnera="Vodic",
+            sifra_zaposlenog=session["employee_id"]
+        )
+
+        db.session.add(novi_partner)
+        db.session.flush()
+
+        novi_vodic = Vodic(
+            id_partnera=novi_partner.id_partnera,
+            broj_licence_vodica=broj_licence
+        )
+
+        db.session.add(novi_vodic)
+        db.session.commit()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Greška prilikom dodavanja vodiča.", "error")
+        return redirect(url_for("employee.catalog"))
+
+    flash("Novi vodič je uspešno dodat.", "success")
+
     return redirect(url_for("employee.catalog"), code=303)
 
 @employee_bp.route("/arrangements/<int:id_aranzmana>/edit")

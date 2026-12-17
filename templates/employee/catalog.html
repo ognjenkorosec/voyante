@@ -743,6 +743,109 @@
     {% else %}
         <p>Trenutno nema unetih izleta.</p>
     {% endif %}
+
+<!-- VODICI -->
+
+<section class="admin-panel">
+
+    <div class="panel-heading">
+
+        <h3>Vodiči</h3>
+
+        <span>{{ vodici|length }} zapisa</span>
+
+    </div>
+
+
+    <form method="POST" action="{{ url_for('employee.add_guide') }}">
+
+        <div class="form-grid">
+
+            <div class="form-field">
+
+                <label for="naziv_vodica">Ime i prezime vodiča</label>
+
+                <input
+                    type="text"
+                    id="naziv_vodica"
+                    name="naziv_vodica"
+                    maxlength="150"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-field">
+
+                <label for="broj_licence_vodica">Broj licence</label>
+
+                <input
+                    type="text"
+                    id="broj_licence_vodica"
+                    name="broj_licence_vodica"
+                    maxlength="50"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+
+        <div class="form-actions">
+
+            <button type="submit">Dodaj vodiča</button>
+
+        </div>
+
+    </form>
+
+
+    {% if vodici %}
+
+        <div class="arrangements-table-wrap">
+
+            <table class="arrangements-table">
+
+                <thead>
+
+                    <tr>
+                        <th>IME I PREZIME</th>
+                        <th>BROJ LICENCE</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for vodic in vodici %}
+
+                    <tr>
+
+                        <td>{{ vodic.partner.naziv_partnera }}</td>
+
+                        <td>{{ vodic.broj_licence_vodica }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <p>Trenutno nema unetih vodiča.</p>
+
+    {% endif %}
+
+</section>
+
 </section>
 
 {% endblock %}

@@ -1,4 +1,5 @@
 
+
 {% extends "employee/base_employee.html" %}
 
 {% block title %}Voyante | Rezervacije{% endblock %}
@@ -34,9 +35,24 @@
 
     {% if rezervacije %}
 
+    <!-- PRETRAGA REZERVACIJA -->
+
+    <div class="form-field">
+
+        <label for="pretraga-rezervacija">Pretraži rezervacije</label>
+
+        <input
+            type="search"
+            id="pretraga-rezervacija"
+            placeholder="Broj rezervacije, klijent, aranžman, status ili datum..."
+        >
+
+    </div>
+
+
     <div class="arrangements-table-wrap">
 
-        <table class="arrangements-table">
+        <table class="arrangements-table" id="tabela-rezervacija">
 
             <thead>
                 <tr>
@@ -109,6 +125,48 @@
 
     </div>
 
+    <p id="nema-rezervacija" hidden>
+        Nema rezervacija koje odgovaraju pretrazi.
+    </p>
+
+
+    <script>
+
+        const polje = document.getElementById("pretraga-rezervacija");
+
+        const tabela = document.getElementById("tabela-rezervacija");
+
+        const poruka = document.getElementById("nema-rezervacija");
+
+        const redovi = tabela.querySelectorAll("tbody tr");
+
+        polje.addEventListener("input", function() {
+
+            const unos = polje.value.toLowerCase().trim();
+
+            let brojRezultata = 0;
+
+            redovi.forEach(function(red) {
+
+                const tekst = red.textContent.toLowerCase();
+
+                const prikazi = tekst.includes(unos);
+
+                red.style.display = prikazi ? "" : "none";
+
+                if (prikazi) {
+                    brojRezultata++;
+                }
+
+            });
+
+            poruka.hidden = brojRezultata > 0;
+
+        });
+
+    </script>
+
+
     {% else %}
 
         <p>Trenutno nema evidentiranih rezervacija.</p>
@@ -118,3 +176,4 @@
 </section>
 
 {% endblock %}
+

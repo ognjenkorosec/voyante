@@ -45,9 +45,21 @@
     </div>
 
     {% if aranzmani %}
+    
+    <div class="form-field">
+
+    <label for="pretraga-aranzmana">Pretraži aranžmane</label>
+
+    <input
+        type="search"
+        id="pretraga-aranzmana"
+        placeholder="Naziv, destinacija, smeštaj, datum ili cena..."
+    >
+
+    </div>
 
     <div class="arrangements-table-wrap">
-        <table class="arrangements-table">
+        <table class="arrangements-table" id="tabela-aranzmana">
 
             <thead>
                 <tr>
@@ -106,6 +118,9 @@
 
         </table>
     </div>
+    <p id="nema-aranzmana" hidden>
+    Nema aranžmana koji odgovaraju pretrazi.
+    </p>
 
     {% else %}
 
@@ -114,5 +129,49 @@
     {% endif %}
 
 </section>
+<script>
 
+    function podesiPretraguTabele(inputId, tabelaId, porukaId) {
+
+        const polje = document.getElementById(inputId);
+
+        const tabela = document.getElementById(tabelaId);
+
+        const poruka = document.getElementById(porukaId);
+
+        const redovi = tabela.querySelectorAll("tbody tr");
+
+        polje.addEventListener("input", function() {
+
+            const unos = polje.value.toLowerCase().trim();
+
+            let brojRezultata = 0;
+
+            redovi.forEach(function(red) {
+
+                const tekst = red.textContent.toLowerCase();
+
+                const prikazi = tekst.includes(unos);
+
+                red.style.display = prikazi ? "" : "none";
+
+                if (prikazi) {
+                    brojRezultata++;
+                }
+
+            });
+
+            poruka.hidden = brojRezultata > 0;
+
+        });
+
+    }
+
+    podesiPretraguTabele(
+        "pretraga-aranzmana",
+        "tabela-aranzmana",
+        "nema-aranzmana"
+    );
+
+</script>
 {% endblock %}
