@@ -19,6 +19,18 @@
     </span>
 </div>
 
+{% with poruke = get_flashed_messages(with_categories=true) %}
+    {% if poruke %}
+        <div class="flash-messages">
+            {% for kategorija, poruka in poruke %}
+                <p class="flash-message {{ kategorija }}">
+                    {{ poruka }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
 <section class="admin-panel">
 
     <div class="panel-heading">
@@ -43,6 +55,7 @@
                     <th>DESTINACIJA</th>
                     <th>PERIOD PUTOVANJA</th>
                     <th>CENA</th>
+                    <th>AKCIJE</th>
                 </tr>
             </thead>
 
@@ -69,6 +82,12 @@
                     <td>
                         <strong>{{ "%.2f"|format(aranzman.cena_aranzmana) }} €</strong>
                     </td>
+
+                    <td>
+                        <a href="{{ url_for('employee.edit_arrangement', id_aranzmana=aranzman.id_aranzmana) }}">
+                            Izmeni
+                        </a>
+                    </td>
                 </tr>
 
                 {% endfor %}
@@ -86,4 +105,3 @@
 </section>
 
 {% endblock %}
-

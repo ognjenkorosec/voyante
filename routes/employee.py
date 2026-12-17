@@ -745,3 +745,209 @@ def add_excursion():
 
     flash("Novi izlet je uspešno dodat.", "success")
     return redirect(url_for("employee.catalog"), code=303)
+
+@employee_bp.route("/arrangements/<int:id_aranzmana>/edit")
+def edit_arrangement(id_aranzmana):
+
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    aranzman = AgencijskiAranzman.query.filter_by(
+        id_aranzmana=id_aranzmana
+    ).first()
+
+    if aranzman is None:
+        flash("Aranžman ne postoji.", "error")
+        return redirect(url_for("employee.arrangements"))
+
+    smestaji = Smestaj.query.all()
+
+    prevozi = Prevoz.query.order_by(
+        Prevoz.datum_polaska_prevoza.asc()
+    ).all()
+
+    izleti = Izleti.query.order_by(
+        Izleti.datum_izleta.asc()
+    ).all()
+
+    izabrani_prevozi = []
+
+    for red in aranzman.prevozi:
+        izabrani_prevozi.append(red.id_prevoza)
+
+    izabrani_izleti = []
+
+    for red in aranzman.izleti:
+        izabrani_izleti.append(red.id_izleta)
+
+    return render_template(
+        "employee/arrangement_edit_form.html",
+        aranzman=aranzman,
+        smestaji=smestaji,
+        prevozi=prevozi,
+        izleti=izleti,
+        izabrani_prevozi=izabrani_prevozi,
+        izabrani_izleti=izabrani_izleti
+    )
+
+
+@employee_bp.route("/arrangements/<int:id_aranzmana>/edit", methods=["POST"])
+def update_arrangement(id_aranzmana):
+
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    aranzman = AgencijskiAranzman.query.filter_by(
+        id_aranzmana=id_aranzmana
+    ).first()
+
+    if aranzman is None:
+        flash("Aranžman ne postoji.", "error")
+        return redirect(url_for("employee.arrangements"))
+
+    naziv = request.form.get("naziv_aranzmana", "").strip()
+    opis = request.form.get("opis_aranzmana", "").strip()
+    cena = request.form.get("cena_aranzmana", "").strip()
+    id_smestaja = request.form.get("id_smestaja", type=int)
+    datum_pocetka = request.form.get("datum_pocetka_prodaje_aranzmana")
+    datum_zavrsetka = request.form.get("datum_zavrsetka_prodaje_aranzmana")
+    datum_polaska = request.form.get("datum_polaska_aranzmana")
+    datum_povratka = request.form.get("datum_povratka_aranzmana")
+    id_prevoza = request.form.getlist("prevozi", type=int)
+    id_izleta = request.form.getlist("izleti", type=int)
+
+    if (
+        not naziv
+        or not cena
+        or id_smestaja is None
+        or not datum_pocetka
+        or not datum_zavrsetka
+        or not datum_polaska
+        or not datum_povratka
+    ):
+        flash("Morate popuniti obavezna polja.", "error")
+        return redirect(url_for(
+            "employee.edit_arrangement",
+            id_aranzmana=id_aranzmana
+        ))
+
+    if len(naziv) > 150:
+        flash("Naziv aranžmana ne sme biti duži od 150 karaktera.", "error")
+        return redirect(url_for(
+            "employee.edit_arrangement",
+            id_aranzmana=id_aranzmana
+        ))
+
+    try:
+        cena = Decimal(cena)
+
+        datum_pocetka = datetime.strptime(
+            datum_pocetka, "%Y-%m-%d"
+        ).date()
+
+        datum_zavrsetka = datetime.strptime(
+            datum_zavrsetka, "%Y-%m-%d"
+        ).date()
+
+        datum_polaska = datetime.strptime(
+            datum_polaska, "%Y-%m-%d"
+        ).date()
+
+        datum_povratka = datetime.strptime(
+            datum_povratka, "%Y-%m-%d"
+        ).date()
+
+    except (ValueError, InvalidOperation, TypeError):
+        flash("Proverite unetu cenu i datume.", "error")
+        return redirect(url_for(
+            "employee.edit_arrangement",
+            id_aranzmana=id_aranzmana
+        ))
+
+    if cena <= 0:
+        flash("Cena aranžmana mora biti veća od nule.", "error")
+        return redirect(url_for(
+            "employee.edit_arrangement",
+            id_aranzmana=id_aranzmana
+        ))
+
+    if datum_zavrsetka < datum_pocetka or datum_povratka < datum_polaska:
+        flash("Uneti datumi nisu ispravni.", "error")
+        return redirect(url_for(
+            "employee.edit_arrangement",
+            id_aranzmana=id_aranzmana
+        ))
+
+    smestaj = Smestaj.query.filter_by(
+        id_smestaja=id_smestaja
+    ).first()
+
+    prevozi = Prevoz.query.filter(
+        Prevoz.id_prevoza.in_(id_prevoza)
+    ).all()
+
+    izleti = Izleti.query.filter(
+        Izleti.id_izleta.in_(id_izleta)
+    ).all()
+
+    if (
+        smestaj is None
+        or len(prevozi) != len(id_prevoza)
+        or len(izleti) != len(id_izleta)
+    ):
+        flash("Izabrani podaci ne postoje u bazi.", "error")
+        return redirect(url_for(
+            "employee.edit_arrangement",
+            id_aranzmana=id_aranzmana
+        ))
+
+    try:
+
+        aranzman.naziv_aranzmana = naziv
+        aranzman.opis_aranzmana = opis or None
+        aranzman.id_smestaja = smestaj.id_smestaja
+        aranzman.cena_aranzmana = cena
+        aranzman.datum_pocetka_prodaje_aranzmana = datum_pocetka
+        aranzman.datum_zavrsetka_prodaje_aranzmana = datum_zavrsetka
+        aranzman.datum_polaska_aranzmana = datum_polaska
+        aranzman.datum_povratka_aranzmana = datum_povratka
+
+
+        for red in aranzman.prevozi:
+            db.session.delete(red)
+
+        for red in aranzman.izleti:
+            db.session.delete(red)
+
+        db.session.flush()
+
+        # Dodavanje novih veza sa prevozima
+
+        for prevoz in prevozi:
+
+            db.session.add(AranzmanPrevoz(
+                id_aranzmana=aranzman.id_aranzmana,
+                id_prevoza=prevoz.id_prevoza
+            ))
+
+
+        for izlet in izleti:
+
+            db.session.add(AranzmanIzleti(
+                id_aranzmana=aranzman.id_aranzmana,
+                id_izleta=izlet.id_izleta
+            ))
+
+        db.session.commit()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Greška prilikom izmene aranžmana.", "error")
+        return redirect(url_for(
+            "employee.edit_arrangement",
+            id_aranzmana=id_aranzmana
+        ))
+
+    flash("Aranžman je uspešno izmenjen.", "success")
+
+    return redirect(url_for("employee.arrangements"), code=303)
