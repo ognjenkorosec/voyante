@@ -84,10 +84,21 @@
                     </td>
 
                     <td>
-                        <a href="{{ url_for('employee.edit_arrangement', id_aranzmana=aranzman.id_aranzmana) }}">
-                            Izmeni
-                        </a>
-                    </td>
+
+                <a href="{{ url_for('employee.edit_arrangement', id_aranzmana=aranzman.id_aranzmana) }}">
+                Izmeni
+                </a>
+
+                <form
+            method="POST"
+            action="{{ url_for('employee.delete_arrangement', id_aranzmana=aranzman.id_aranzmana) }}"
+            onsubmit="return confirm('Da li ste sigurni da želite da obrišete ovaj aranžman?');">
+        <button type="submit">
+            Obriši
+        </button>
+    </form>
+
+</td>
                 </tr>
 
                 {% endfor %}

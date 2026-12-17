@@ -17,7 +17,8 @@ from models import (
     Vodic,
     AranzmanJedinice,
     AranzmanPrevoz,
-    AranzmanIzleti
+    AranzmanIzleti,
+    Rezervacija
 )
 
 
@@ -36,6 +37,21 @@ def dashboard():
         return redirect(url_for("auth.login"))
 
     return render_template("employee/dashboard.html")
+
+@employee_bp.route("/reservations")
+def reservations():
+
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    rezervacije = Rezervacija.query.order_by(
+        Rezervacija.datum_rezervacije.desc()
+    ).all()
+
+    return render_template(
+        "employee/reservations.html",
+        rezervacije=rezervacije
+    )
 
 @employee_bp.route("/arrangements")
 def arrangements():
@@ -90,7 +106,7 @@ def add_arrangement():
     id_prevoza = request.form.getlist("prevozi", type=int)
     id_izleta = request.form.getlist("izleti", type=int)
 
-    # Provera obaveznih podataka
+    
     if not naziv or not cena or id_smestaja is None:
         flash("Morate popuniti obavezna polja.", "error")
         return redirect(url_for("employee.new_arrangement"))
@@ -178,6 +194,60 @@ def add_arrangement():
     flash("Novi aranžman je uspešno kreiran.", "success")
 
     return redirect(url_for("employee.arrangements"), code=303)
+
+
+@employee_bp.route("/arrangements/<int:id_aranzmana>/delete", methods=["POST"])
+def delete_arrangement(id_aranzmana):
+
+    if "employee_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    aranzman = AgencijskiAranzman.query.filter_by(
+        id_aranzmana=id_aranzmana
+    ).first()
+
+    if aranzman is None:
+        flash("Aranžman ne postoji.", "error")
+        return redirect(url_for("employee.arrangements"))
+
+    rezervacija = Rezervacija.query.filter_by(
+        id_aranzmana=id_aranzmana
+    ).first()
+
+    if rezervacija is not None:
+        flash("Nije moguće obrisati aranžman koji ima rezervacije.", "error")
+        return redirect(url_for("employee.arrangements"))
+
+    try:
+
+        AranzmanJedinice.query.filter_by(
+            id_aranzmana=id_aranzmana
+        ).delete(synchronize_session=False)
+
+        AranzmanPrevoz.query.filter_by(
+            id_aranzmana=id_aranzmana
+        ).delete(synchronize_session=False)
+
+        AranzmanIzleti.query.filter_by(
+            id_aranzmana=id_aranzmana
+        ).delete(synchronize_session=False)
+
+        AgencijskiAranzman.query.filter_by(
+            id_aranzmana=id_aranzmana
+        ).delete(synchronize_session=False)
+
+        db.session.commit()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Greška prilikom brisanja aranžmana.", "error")
+        return redirect(url_for("employee.arrangements"))
+
+    flash("Aranžman je uspešno obrisan.", "success")
+
+    return redirect(url_for("employee.arrangements"), code=303)
+
+
 
 @employee_bp.route("/catalog")
 def catalog():
@@ -920,9 +990,6 @@ def update_arrangement(id_aranzmana):
             db.session.delete(red)
 
         db.session.flush()
-
-        # Dodavanje novih veza sa prevozima
-
         for prevoz in prevozi:
 
             db.session.add(AranzmanPrevoz(

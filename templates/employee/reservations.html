@@ -1,0 +1,120 @@
+
+{% extends "employee/base_employee.html" %}
+
+{% block title %}Voyante | Rezervacije{% endblock %}
+
+{% block page_heading %}Rezervacije{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-welcome">
+
+    <div>
+        <span class="eyebrow">PREGLED POSLOVANJA</span>
+        <h1>Rezervacije klijenata</h1>
+        <p>Pregled svih postojećih rezervacija turističke agencije.</p>
+    </div>
+
+    <span class="date-chip">
+        UKUPNO: {{ rezervacije|length }}
+    </span>
+
+</div>
+
+
+<section class="admin-panel">
+
+    <div class="panel-heading">
+        <div>
+            <span class="eyebrow">EVIDENCIJA REZERVACIJA</span>
+            <h2>Pregled svih rezervacija</h2>
+        </div>
+    </div>
+
+
+    {% if rezervacije %}
+
+    <div class="arrangements-table-wrap">
+
+        <table class="arrangements-table">
+
+            <thead>
+                <tr>
+                    <th>ID REZERVACIJE</th>
+                    <th>DATUM REZERVACIJE</th>
+                    <th>TURISTIČKI ARANŽMAN</th>
+                    <th>PUTNICI</th>
+                    <th>BROJ PUTNIKA</th>
+                    <th>STATUS</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for rezervacija in rezervacije %}
+
+                <tr>
+
+                    <td>
+                        {{ rezervacija.id_rezervacije }}
+                    </td>
+
+                    <td>
+                        {{ rezervacija.datum_rezervacije.strftime('%d.%m.%Y') }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            {{ rezervacija.aranzman.naziv_aranzmana }}
+                        </strong>
+                    </td>
+
+                    <td>
+
+                        {% for putnik in rezervacija.putnici %}
+
+                            <div>
+                                {{ putnik.klijent.ime_prezime_klijenta }}
+
+                                {% if putnik.nosilac_rezervacije %}
+                                    <small>(Nosilac rezervacije)</small>
+                                {% endif %}
+                            </div>
+
+                        {% else %}
+
+                            <small>Nema evidentiranih putnika.</small>
+
+                        {% endfor %}
+
+                    </td>
+
+                    <td>
+                        {{ rezervacija.putnici|length }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            {{ rezervacija.status.naziv_statusa_rezervacije }}
+                        </strong>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <p>Trenutno nema evidentiranih rezervacija.</p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
