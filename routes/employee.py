@@ -18,7 +18,8 @@ from models import (
     AranzmanJedinice,
     AranzmanPrevoz,
     AranzmanIzleti,
-    Rezervacija
+    Rezervacija,
+    StatusRezervacije
 )
 
 
@@ -36,7 +37,32 @@ def dashboard():
     if "employee_id" not in session:
         return redirect(url_for("auth.login"))
 
-    return render_template("employee/dashboard.html")
+    danas = datetime.now().date()
+
+    ukupno_rezervacija = Rezervacija.query.count()
+
+    status_kreirana = StatusRezervacije.query.filter_by(
+        naziv_statusa_rezervacije="Kreirana"
+    ).first()
+
+    nove_rezervacije = 0
+
+    if status_kreirana:
+        nove_rezervacije = Rezervacija.query.filter_by(
+            id_statusa_rezervacije=status_kreirana.id_statusa_rezervacije
+        ).count()
+
+    aktivni_aranzmani = AgencijskiAranzman.query.filter(
+        AgencijskiAranzman.datum_pocetka_prodaje_aranzmana <= danas,
+        AgencijskiAranzman.datum_zavrsetka_prodaje_aranzmana >= danas
+    ).count()
+
+    return render_template(
+        "employee/dashboard.html",
+        ukupno_rezervacija=ukupno_rezervacija,
+        nove_rezervacije=nove_rezervacije,
+        aktivni_aranzmani=aktivni_aranzmani
+    )
 
 @employee_bp.route("/reservations")
 def reservations():
@@ -263,8 +289,6 @@ def delete_arrangement(id_aranzmana):
     flash("Aranžman je uspešno obrisan.", "success")
 
     return redirect(url_for("employee.arrangements"), code=303)
-
-
 
 @employee_bp.route("/catalog")
 def catalog():
@@ -911,6 +935,10 @@ def edit_arrangement(id_aranzmana):
         Izleti.datum_izleta.asc()
     ).all()
 
+    jedinice = SmestajnaJedinica.query.order_by(
+        SmestajnaJedinica.oznaka_jedinice.asc()
+    ).all()
+
     izabrani_prevozi = []
 
     for red in aranzman.prevozi:
@@ -920,6 +948,11 @@ def edit_arrangement(id_aranzmana):
 
     for red in aranzman.izleti:
         izabrani_izleti.append(red.id_izleta)
+    
+    izabrane_jedinice = []
+
+    for red in aranzman.jedinice:
+        izabrane_jedinice.append(red.id_jedinice)
 
     return render_template(
         "employee/arrangement_edit_form.html",
@@ -928,7 +961,9 @@ def edit_arrangement(id_aranzmana):
         prevozi=prevozi,
         izleti=izleti,
         izabrani_prevozi=izabrani_prevozi,
-        izabrani_izleti=izabrani_izleti
+        izabrani_izleti=izabrani_izleti,
+        jedinice=jedinice,
+        izabrane_jedinice=izabrane_jedinice
     )
 
 
@@ -956,6 +991,7 @@ def update_arrangement(id_aranzmana):
     datum_povratka = request.form.get("datum_povratka_aranzmana")
     id_prevoza = request.form.getlist("prevozi", type=int)
     id_izleta = request.form.getlist("izleti", type=int)
+    id_jedinice = request.form.getlist("jedinice", type=int)
 
     if (
         not naziv
@@ -965,6 +1001,7 @@ def update_arrangement(id_aranzmana):
         or not datum_zavrsetka
         or not datum_polaska
         or not datum_povratka
+        or not id_jedinice
     ):
         flash("Morate popuniti obavezna polja.", "error")
         return redirect(url_for(
@@ -1023,6 +1060,11 @@ def update_arrangement(id_aranzmana):
         id_smestaja=id_smestaja
     ).first()
 
+    jedinice = SmestajnaJedinica.query.filter(
+    SmestajnaJedinica.id_jedinice.in_(id_jedinice),
+    SmestajnaJedinica.id_smestaja == id_smestaja
+    ).all()
+
     prevozi = Prevoz.query.filter(
         Prevoz.id_prevoza.in_(id_prevoza)
     ).all()
@@ -1035,6 +1077,7 @@ def update_arrangement(id_aranzmana):
         smestaj is None
         or len(prevozi) != len(id_prevoza)
         or len(izleti) != len(id_izleta)
+        or len(jedinice) != len(id_jedinice)
     ):
         flash("Izabrani podaci ne postoje u bazi.", "error")
         return redirect(url_for(
@@ -1059,8 +1102,17 @@ def update_arrangement(id_aranzmana):
 
         for red in aranzman.izleti:
             db.session.delete(red)
-
+        
+        for red in aranzman.jedinice:
+            db.session.delete(red)
         db.session.flush()
+
+        for jedinica in jedinice:
+
+            db.session.add(AranzmanJedinice(
+            id_aranzmana=aranzman.id_aranzmana,
+            id_jedinice=jedinica.id_jedinice
+            ))
         for prevoz in prevozi:
 
             db.session.add(AranzmanPrevoz(

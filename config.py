@@ -1,5 +1,5 @@
 class Config:
-    SECRET_KEY = "voyante-secret-key"
+    SECRET_KEY = "neka-lozinka"
     DEBUG = True
 
     SQLALCHEMY_DATABASE_URI = "mysql+pymysql://root:@localhost/voyante_db"

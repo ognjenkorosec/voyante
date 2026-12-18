@@ -91,7 +91,82 @@
         </div>
 
     </section>
+        <section class="admin-panel">
 
+        <h3>Smeštajne jedinice</h3>
+
+        <p>Izaberite jedinice koje ulaze u turistički aranžman.</p>
+
+        {% if jedinice %}
+
+            <div class="form-field">
+
+                <label for="pretraga-jedinica">
+                    Pretraži smeštajne jedinice
+                </label>
+
+                <input
+                    type="search"
+                    id="pretraga-jedinica"
+                    placeholder="Oznaka, tip, kapacitet ili opis..."
+                    disabled
+                >
+
+            </div>
+
+            <div class="option-list" id="lista-jedinica">
+
+                {% for jedinica in jedinice %}
+
+                    <label
+                        class="option-item"
+                        data-smestaj="{{ jedinica.id_smestaja }}"
+                        data-search="{{ jedinica.oznaka_jedinice }} {{ jedinica.tip_jedinice or '' }} {{ jedinica.kapacitet_jedinice }} {{ jedinica.opis_jedinice or '' }}"
+                    >
+
+                        <input
+                            type="checkbox"
+                            name="jedinice"
+                            value="{{ jedinica.id_jedinice }}"
+                            {% if jedinica.id_jedinice in izabrane_jedinice %}checked{% endif %}
+                        >
+
+                        <span>
+
+                            <strong>
+                                {{ jedinica.oznaka_jedinice }}
+                                — {{ jedinica.tip_jedinice or "Tip nije naveden" }}
+                            </strong>
+
+                            <small>
+                                Kapacitet: {{ jedinica.kapacitet_jedinice }} osoba
+                                |
+                                {{ jedinica.opis_jedinice or "Bez dodatnog opisa" }}
+                            </small>
+
+                        </span>
+
+                    </label>
+
+                {% endfor %}
+
+            </div>
+
+            <p id="izaberi-smestaj-za-jedinice">
+                Izaberite smeštaj da biste videli njegove jedinice.
+            </p>
+
+            <p id="nema-jedinica" hidden>
+                Nema smeštajnih jedinica koje odgovaraju izboru i pretrazi.
+            </p>
+
+        {% else %}
+
+            <p>Trenutno nema unetih smeštajnih jedinica u katalogu.</p>
+
+        {% endif %}
+
+    </section>
 
     <section class="admin-panel">
 
@@ -369,5 +444,86 @@
     );
 
 </script>
+<script>
 
+    const izborSmestaja = document.getElementById("id_smestaja");
+
+    const pretragaJedinica = document.getElementById("pretraga-jedinica");
+
+    if (izborSmestaja && pretragaJedinica) {
+
+        const jedinice = document.querySelectorAll(
+            "#lista-jedinica .option-item"
+        );
+
+        const porukaSmestaj = document.getElementById(
+            "izaberi-smestaj-za-jedinice"
+        );
+
+        const porukaJedinice = document.getElementById("nema-jedinica");
+
+        function prikaziJedinice(ocistiIzbor) {
+
+            const idSmestaja = izborSmestaja.value;
+
+            const unos = pretragaJedinica.value.toLowerCase().trim();
+
+            let brojRezultata = 0;
+
+            jedinice.forEach(function(jedinica) {
+
+                const pripadaSmestaju =
+                    jedinica.dataset.smestaj === idSmestaja;
+
+                if (!pripadaSmestaju && ocistiIzbor) {
+
+                    jedinica.querySelector("input").checked = false;
+
+                }
+
+                const tekst = jedinica.dataset.search.toLowerCase();
+
+                const odgovaraPretrazi = tekst.includes(unos);
+
+                const prikazi =
+                    idSmestaja !== "" &&
+                    pripadaSmestaju &&
+                    odgovaraPretrazi;
+
+                jedinica.style.display = prikazi ? "" : "none";
+
+                if (prikazi) {
+                    brojRezultata++;
+                }
+
+            });
+
+            pretragaJedinica.disabled = idSmestaja === "";
+
+            porukaSmestaj.hidden = idSmestaja !== "";
+
+            porukaJedinice.hidden =
+                idSmestaja === "" || brojRezultata > 0;
+
+        }
+
+        izborSmestaja.addEventListener("change", function() {
+
+            pretragaJedinica.value = "";
+
+            prikaziJedinice(true);
+
+        });
+
+        pretragaJedinica.addEventListener("input", function() {
+
+            prikaziJedinice(false);
+
+        });
+
+        prikaziJedinice(false);
+
+    }
+
+</script>
 {% endblock %}

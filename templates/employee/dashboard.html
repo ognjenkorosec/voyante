@@ -1,36 +1,133 @@
 {% extends "employee/base_employee.html" %}
 
 {% block title %}Voyante | Kontrolna tabla{% endblock %}
+
 {% block page_heading %}Kontrolna tabla{% endblock %}
 
 {% block content %}
+
 <div class="dashboard-welcome">
-    <div><span class="eyebrow">PREGLED POSLOVANJA</span><h1>Dobro došli u Voyante.</h1><p>Ovde ćete upravljati ponudom agencije i pratiti rezervacije klijenata.</p></div>
+    <div>
+        <span class="eyebrow">PREGLED POSLOVANJA</span>
+        <h1>Dobro došli u Voyante.</h1>
+        <p>Upravljajte turističkom ponudom i pratite poslovanje agencije.</p>
+    </div>
+
     <span class="date-chip">RADNI PROSTOR</span>
 </div>
 
+
 <div class="admin-stat-grid">
-    <article class="admin-stat-card"><span class="stat-label">UKUPNO REZERVACIJA</span><strong>—</strong><small>Podaci će biti povezani sa bazom</small><span class="stat-symbol">▤</span></article>
-    <article class="admin-stat-card"><span class="stat-label">NOVE REZERVACIJE</span><strong>—</strong><small>Čeka se povezivanje sa bazom</small><span class="stat-symbol">✳</span></article>
-    <article class="admin-stat-card"><span class="stat-label">AKTIVNI ARANŽMANI</span><strong>—</strong><small>Čeka se povezivanje sa bazom</small><span class="stat-symbol">◇</span></article>
+
+    <article class="admin-stat-card">
+        <span class="stat-label">UKUPNO REZERVACIJA</span>
+
+        <strong>{{ ukupno_rezervacija }}</strong>
+
+        <small>Sve evidentirane rezervacije</small>
+
+        <span class="stat-symbol">▤</span>
+    </article>
+
+
+    <article class="admin-stat-card">
+        <span class="stat-label">NOVE REZERVACIJE</span>
+
+        <strong>{{ nove_rezervacije }}</strong>
+
+        <small>Rezervacije na čekanju</small>
+
+        <span class="stat-symbol">✳</span>
+    </article>
+
+
+    <article class="admin-stat-card">
+        <span class="stat-label">AKTIVNI ARANŽMANI</span>
+
+        <strong>{{ aktivni_aranzmani }}</strong>
+
+        <small>Aranžmani u periodu prodaje</small>
+
+        <span class="stat-symbol">◇</span>
+    </article>
+
 </div>
 
+
 <div class="admin-section-grid">
-    <section class="admin-panel" id="reservations">
-        <div class="panel-heading"><div><span class="eyebrow">PRVO NA LISTI</span><h2>Rezervacije</h2></div><span class="panel-icon">▤</span></div>
-        <p>Pregled svih pristiglih rezervacija, podataka o klijentima i rezervisanim turističkim aranžmanima.</p>
-        <span class="coming-soon">FUNKCIONALNOST U PRIPREMI</span>
+
+    <section class="admin-panel">
+
+        <div class="panel-heading">
+            <div>
+                <span class="eyebrow">EVIDENCIJA</span>
+                <h2>Rezervacije</h2>
+            </div>
+
+            <span class="panel-icon">▤</span>
+        </div>
+
+        <p>
+            Pregled svih rezervacija, podataka o putnicima
+            i rezervisanim turističkim aranžmanima.
+        </p>
+
+        <a href="{{ url_for('employee.reservations') }}" class="btn-primary">
+            Pregled rezervacija
+        </a>
+
     </section>
-    <section class="admin-panel" id="catalog">
-        <div class="panel-heading"><div><span class="eyebrow">PONUDA AGENCIJE</span><h2>Katalog</h2></div><span class="panel-icon">◇</span></div>
-        <p>Upravljanje destinacijama, smeštajem, prevozom, izletima i aranžmanima.</p>
-        <span class="coming-soon">FUNKCIONALNOST U PRIPREMI</span>
+
+
+    <section class="admin-panel">
+
+        <div class="panel-heading">
+            <div>
+                <span class="eyebrow">PONUDA AGENCIJE</span>
+                <h2>Turistički katalog</h2>
+            </div>
+
+            <span class="panel-icon">◇</span>
+        </div>
+
+        <p>
+            Upravljanje destinacijama, smeštajem, prevoznicima,
+            prevozom i izletima.
+        </p>
+
+        <a href="{{ url_for('employee.catalog') }}" class="btn-primary">
+            Otvori katalog
+        </a>
+
     </section>
-    <section class="admin-panel admin-panel-wide" id="availability">
-        <div class="panel-heading"><div><span class="eyebrow">KAPACITETI I TERMINI</span><h2>Raspoloživost</h2></div><span class="panel-icon">◷</span></div>
-        <p>Provera raspoloživih smeštajnih jedinica, mesta u prevozu i kapaciteta izleta biće dostupna u ovoj celini.</p>
-        <span class="coming-soon">FUNKCIONALNOST U PRIPREMI</span>
+
+
+    <section class="admin-panel admin-panel-wide">
+
+        <div class="panel-heading">
+            <div>
+                <span class="eyebrow">TURISTIČKA PONUDA</span>
+                <h2>Turistički aranžmani</h2>
+            </div>
+
+            <span class="panel-icon">✈</span>
+        </div>
+
+        <p>
+            Kreiranje novih turističkih paketa, pregled postojećih
+            aranžmana i upravljanje njihovim sadržajem.
+        </p>
+
+        <a href="{{ url_for('employee.arrangements') }}" class="btn-primary">
+            Pregled aranžmana | 
+        </a>
+
+        <a href="{{ url_for('employee.new_arrangement') }}">
+            Dodaj novi aranžman
+        </a>
+
     </section>
+
 </div>
-<p class="demo-disclaimer admin-disclaimer">Ovo je početni izgled zaposleničkog interfejsa. Brojači i administrativne funkcije još nisu povezani sa bazom.</p>
+
 {% endblock %}
