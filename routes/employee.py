@@ -92,6 +92,7 @@ def arrangements():
         "employee/arrangements.html",
         aranzmani=aranzmani
     )
+
 @employee_bp.route("/arrangements/new")
 def new_arrangement():
 
@@ -109,7 +110,7 @@ def new_arrangement():
     ).all()
 
     jedinice = SmestajnaJedinica.query.order_by(
-    SmestajnaJedinica.oznaka_jedinice.asc()
+        SmestajnaJedinica.oznaka_jedinice.asc()
     ).all()
 
     return render_template(
@@ -119,6 +120,7 @@ def new_arrangement():
         izleti=izleti,
         jedinice=jedinice,
     )
+
 
 @employee_bp.route("/arrangements/new", methods=["POST"])
 def add_arrangement():
@@ -138,8 +140,16 @@ def add_arrangement():
     id_izleta = request.form.getlist("izleti", type=int)
     id_jedinice = request.form.getlist("jedinice", type=int)
 
-    
-    if not id_jedinice or not naziv or not cena or id_smestaja is None:
+    if (
+        not id_jedinice
+        or not naziv
+        or not cena
+        or id_smestaja is None
+        or not datum_pocetka
+        or not datum_zavrsetka
+        or not datum_polaska
+        or not datum_povratka
+    ):
         flash("Morate popuniti obavezna polja.", "error")
         return redirect(url_for("employee.new_arrangement"))
 
@@ -155,7 +165,7 @@ def add_arrangement():
         datum_polaska = datetime.strptime(datum_polaska, "%Y-%m-%d").date()
         datum_povratka = datetime.strptime(datum_povratka, "%Y-%m-%d").date()
 
-    except (ValueError, InvalidOperation):
+    except (ValueError, TypeError, InvalidOperation):
         flash("Proverite unetu cenu i datume.", "error")
         return redirect(url_for("employee.new_arrangement"))
 
@@ -163,11 +173,14 @@ def add_arrangement():
         flash("Cena aranžmana mora biti veća od nule.", "error")
         return redirect(url_for("employee.new_arrangement"))
 
-    if datum_zavrsetka < datum_pocetka or datum_povratka < datum_polaska:
+    if (
+        datum_pocetka > datum_zavrsetka
+        or datum_zavrsetka > datum_polaska
+        or datum_polaska > datum_povratka
+    ):
         flash("Uneti datumi nisu ispravni.", "error")
         return redirect(url_for("employee.new_arrangement"))
 
-    
     smestaj = Smestaj.query.filter_by(
         id_smestaja=id_smestaja
     ).first()
@@ -189,12 +202,23 @@ def add_arrangement():
         smestaj is None
         or len(prevozi) != len(id_prevoza)
         or len(izleti) != len(id_izleta)
-        or len(jedinice)!= len(id_jedinice)
+        or len(jedinice) != len(id_jedinice)
     ):
         flash("Izabrani podaci ne postoje u bazi.", "error")
         return redirect(url_for("employee.new_arrangement"))
 
     try:
+        postoji = AgencijskiAranzman.query.filter(
+            db.func.lower(AgencijskiAranzman.naziv_aranzmana) == naziv.lower(),
+            AgencijskiAranzman.id_smestaja == id_smestaja,
+            AgencijskiAranzman.datum_polaska_aranzmana == datum_polaska,
+            AgencijskiAranzman.datum_povratka_aranzmana == datum_povratka
+        ).first()
+
+        if postoji:
+            flash("Aranžman sa istim nazivom, smeštajem i datumima već postoji.", "error")
+            return redirect(url_for("employee.new_arrangement"))
+
         novi_aranzman = AgencijskiAranzman(
             naziv_aranzmana=naziv,
             opis_aranzmana=opis or None,
@@ -209,12 +233,13 @@ def add_arrangement():
 
         db.session.add(novi_aranzman)
         db.session.flush()
-        for jedinica in jedinice:
 
+        for jedinica in jedinice:
             db.session.add(AranzmanJedinice(
                 id_aranzmana=novi_aranzman.id_aranzmana,
                 id_jedinice=jedinica.id_jedinice
-    ))
+            ))
+
         for prevoz in prevozi:
             db.session.add(AranzmanPrevoz(
                 id_aranzmana=novi_aranzman.id_aranzmana,
@@ -237,7 +262,6 @@ def add_arrangement():
     flash("Novi aranžman je uspešno kreiran.", "success")
 
     return redirect(url_for("employee.arrangements"), code=303)
-
 
 @employee_bp.route("/arrangements/<int:id_aranzmana>/delete", methods=["POST"])
 def delete_arrangement(id_aranzmana):

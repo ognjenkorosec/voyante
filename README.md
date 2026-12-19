@@ -40,6 +40,7 @@ The main employee-facing functionalities have been implemented. The project is c
 - Implemented employee login and logout functionality.
 - Added session-based access control for employee routes.
 - Restricted access to employee management pages to authenticated employees.
+- Implemented password hashing for employee authentication.
 
 ### Employee Dashboard
 
@@ -73,8 +74,10 @@ Additional functionality:
 
 - Linking arrangements with accommodation units, transport services, and excursions.
 - Selecting accommodation units based on the chosen accommodation.
-- Searching and filtering available transport services and excursions when creating or editing arrangements.
+- Searching and filtering accommodation units, transport services, and excursions when creating or editing arrangements.
 - Validating required fields, prices, dates, and selected database records.
+- Preventing duplicate travel arrangements based on selected identifying information.
+- Preventing the deletion of arrangements that have existing reservations.
 
 ### Reservation Overview
 
@@ -83,7 +86,7 @@ Additional functionality:
 - Added search functionality for filtering reservations.
 - Populated the database with fictional reservation records using seed commands.
 
-Reservation creation, modification, and cancellation are not part of the currently implemented employee-facing reservation functionality.
+Reservation creation, modification, and cancellation workflows are outside the scope of the currently implemented application.
 
 ## Database Structure
 
@@ -111,11 +114,13 @@ Foreign keys and relationship tables are used to maintain connections between re
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/ognjenkorosec/voyante.git
 cd voyante
 ```
 
 ### 2. Create and activate a virtual environment
+
+The following commands are intended for Windows Command Prompt:
 
 ```bash
 py -m venv venv
@@ -140,7 +145,7 @@ CREATE DATABASE voyante_db;
 
 Check the database connection settings in `config.py`.
 
-The default development configuration is:
+The relevant database settings are:
 
 ```python
 SQLALCHEMY_DATABASE_URI = "mysql+pymysql://root:@localhost/voyante_db"
@@ -184,7 +189,19 @@ python -m flask --app app seed-rezervacije
 
 These commands populate the database with the initial data required for application testing and demonstration.
 
-### 7. Run the application
+### 7. Set employee passwords
+
+After populating the database, run:
+
+```bash
+python pass.py
+```
+
+The script will prompt you to enter and confirm an initial password for all seeded employees with email addresses.
+
+The password must contain at least 12 characters.
+
+### 8. Run the application
 
 ```bash
 python -m flask --app app run --debug
@@ -199,6 +216,8 @@ The main focus of the project is the employee-facing travel agency management in
 The implemented functionality covers catalog management, travel arrangement management, employee authentication, and reservation overview.
 
 Reservation records are populated through seed data and displayed in a read-only employee interface.
+
+Reservation creation, modification, and cancellation workflows are not implemented.
 
 The application is developed as an academic project and is intended for local development, testing, and demonstration rather than production deployment.
 
