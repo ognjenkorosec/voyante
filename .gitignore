@@ -1,29 +1,14 @@
-# Python
+# Python cache files
 __pycache__/
 *.py[cod]
+*$py.class
 
-# Virtual environments
+# Virtual environment
 venv/
 .venv/
-env/
 
-# Flask
-instance/
-
-# Environment variables and secrets
+# Environment variables
 .env
-.env.*
-!.env.example
 
-# IDE
-.vscode/
-.idea/
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Operating system
-.DS_Store
-Thumbs.db
+__pycache__/
+*.py[cod]
