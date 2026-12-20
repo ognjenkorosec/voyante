@@ -129,6 +129,7 @@
     {% endif %}
 
 </section>
+
 <script>
 
     function podesiPretraguTabele(inputId, tabelaId, porukaId) {
@@ -138,6 +139,10 @@
         const tabela = document.getElementById(tabelaId);
 
         const poruka = document.getElementById(porukaId);
+
+        if (!polje || !tabela || !poruka) {
+            return;
+        }
 
         const redovi = tabela.querySelectorAll("tbody tr");
 
@@ -174,4 +179,5 @@
     );
 
 </script>
+
 {% endblock %}

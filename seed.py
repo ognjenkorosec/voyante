@@ -141,7 +141,7 @@ def register_seed_commands(app):
                 "adresa_partnera": "Via Nazionale 112, Rim",
                 "telefon_partnera": "+39 1111",
                 "email_partnera": "rezervacije@auroraroma.example.com",
-                "vrsta_partnera": "Hotel",
+                "vrsta_partnera": "Smeštaj",
                 "zaposleni": "marko@voyante.rs"
             },
             {
@@ -149,7 +149,7 @@ def register_seed_commands(app):
                 "adresa_partnera": "Nábřeží Edvarda Beneše 18, Prag",
                 "telefon_partnera": "+420 1111",
                 "email_partnera": "info@vltavapraha.example.com",
-                "vrsta_partnera": "Hotel",
+                "vrsta_partnera": "Smeštaj",
                 "zaposleni": "ana@voyante.rs"
             },
             {
@@ -157,7 +157,7 @@ def register_seed_commands(app):
                 "adresa_partnera": "Lixouri Road 5, Argostoli",
                 "telefon_partnera": "+30 1111",
                 "email_partnera": "booking@ioniansun.example.com",
-                "vrsta_partnera": "Hotel",
+                "vrsta_partnera": "Smeštaj",
                 "zaposleni": "marko@voyante.rs"
             },
             {
@@ -165,7 +165,7 @@ def register_seed_commands(app):
                 "adresa_partnera": "Cumhuriyet Caddesi 44, Istanbul",
                 "telefon_partnera": "+90 11111",
                 "email_partnera": "reservations@bosphorusview.example.com",
-                "vrsta_partnera": "Hotel",
+                "vrsta_partnera": "Smeštaj",
                 "zaposleni": "petar@voyante.rs"
             },
             {
@@ -173,7 +173,7 @@ def register_seed_commands(app):
                 "adresa_partnera": "La Rambla 87, Barselona",
                 "telefon_partnera": "+34 11111",
                 "email_partnera": "hola@ramblamar.example.com",
-                "vrsta_partnera": "Hotel",
+                "vrsta_partnera": "Smeštaj",
                 "zaposleni": "ana@voyante.rs"
             },
             

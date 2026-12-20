@@ -84,8 +84,6 @@ class Smestaj(db.Model):
     id_mesta = db.Column(db.Integer, db.ForeignKey("mesto.id_mesta"), nullable=False)
     tip_smestaja = db.Column(db.String(50), nullable=True)
     kategorija_smestaja = db.Column(db.String(50), nullable=True)
-
-    # relationship omogućava smestaj.mesto.naziv_mesta u Jinja šablonu
     partner = db.relationship("TuristickiPartner")
     mesto = db.relationship("Mesto")
 
@@ -140,7 +138,6 @@ class Prevoz(db.Model):
     )
     id_prevoza = db.Column(db.Integer, primary_key=True)
     id_prevoznika = db.Column(db.Integer, db.ForeignKey("prevoznik.id_prevoznika"), nullable=False)
-    # dva strana ključa ka istoj tabeli mesto
     id_mesta_polaska = db.Column(db.Integer, db.ForeignKey("mesto.id_mesta"), nullable=False)
     id_mesta_dolaska = db.Column(db.Integer, db.ForeignKey("mesto.id_mesta"), nullable=False)
     datum_polaska_prevoza = db.Column(db.Date, nullable=False)

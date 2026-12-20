@@ -1,115 +1,98 @@
-
 # Voyante
 
 Voyante is a web application for travel agency management, developed as part of a university software development project at the University of Belgrade.
 
-The application provides an employee-facing interface for managing travel agency data, creating and maintaining travel arrangements, and reviewing customer reservations.
+The application is primarily intended for travel agency employees. It provides tools for managing catalog data, creating and maintaining travel arrangements, and reviewing customer reservations.
 
-The system is built using Python, Flask, SQLAlchemy, and MariaDB.
+The application is built with Python, Flask, SQLAlchemy, MariaDB, HTML, CSS, JavaScript, and Jinja2.
 
-## Project Status
+## Implemented functionality
 
-The main employee-facing functionalities have been implemented. The project is currently in its final testing and documentation stage.
+### Employee authentication
+
+- Employee login and logout.
+- Session-based access control for employee management pages.
+- Password hashing for employee accounts.
+
+### Employee dashboard
+
+- Total number of recorded reservations.
+- Number of newly created reservations.
+- Number of travel arrangements currently within their sales period.
+- Navigation to the main employee management sections.
+
+### Catalog management
+
+Employees can add and view the following catalog records:
+
+- Tourist destinations.
+- Accommodations and accommodation units.
+- Transport providers and transport services.
+- Excursions.
+- Tourist guides.
+
+Catalog records are not all fully editable or deletable. The catalog functionality is limited to the operations implemented in the application.
+
+### Travel arrangement management
+
+All four CRUD operations are implemented for travel arrangements:
+
+- **Create:** create a travel arrangement and associate accommodation units, transport services, and excursions with it.
+- **Read:** view the travel arrangement list and its associated information.
+- **Update:** edit arrangements that do not have existing reservations, including their associated services.
+- **Delete:** delete arrangements that do not have existing reservations.
+
+Additional functionality includes:
+
+- Selecting accommodation units that belong to the chosen accommodation.
+- Searching and filtering available accommodation units, transport services, and excursions in arrangement forms.
+- Validating required fields, positive prices, date order, and selected database records.
+- Checking for duplicate arrangements during creation using the arrangement name, accommodation, and travel dates.
+- Preventing changes to, and deletion of, arrangements that have existing reservations.
+
+### Reservation overview
+
+- Read-only overview of customer reservations.
+- Display of the associated travel arrangement, passenger information, passenger count, and reservation status.
+- Search functionality for reservations.
+- Fictional reservation records are inserted using the seed commands.
+
+Reservation creation, modification, and cancellation are outside the scope of the implemented application.
+
+## Database
+
+The relational database contains 19 tables covering:
+
+- Employees and customers.
+- Tourist destinations and business partners.
+- Accommodations and accommodation units.
+- Transport providers and transport services.
+- Tourist guides and excursions.
+- Travel arrangements and their associated services.
+- Reservations and passengers.
+
+SQLAlchemy models define the database tables, foreign keys, and relationships between related records.
 
 ## Technologies
 
 - Python
 - Flask
-- Flask-SQLAlchemy
-- SQLAlchemy
-- MariaDB
+- Flask-SQLAlchemy / SQLAlchemy
+- MariaDB (or MySQL)
 - PyMySQL
-- HTML
-- CSS
-- JavaScript
-- Jinja2
+- python-dotenv
+- HTML, CSS, JavaScript, and Jinja2
 - Git and GitHub
 
-## Implemented Features
+## Installation and setup
 
-### Database and Application Setup
-
-- Designed and implemented a relational database structure consisting of 19 tables.
-- Created SQLAlchemy models and defined relationships between database entities.
-- Established a connection between the Flask application and the MariaDB database.
-- Organized the application into separate client, employee, and authentication blueprints.
-- Implemented database initialization and seed commands for populating demonstration data.
-
-### Employee Authentication
-
-- Implemented employee login and logout functionality.
-- Added session-based access control for employee routes.
-- Restricted access to employee management pages to authenticated employees.
-- Implemented password hashing for employee authentication.
-
-### Employee Dashboard
-
-- Implemented a dashboard connected to database records.
-- Displayed the total number of reservations.
-- Displayed the number of newly created reservations.
-- Displayed the number of currently active travel arrangements.
-- Added navigation links to the main employee management sections.
-
-### Catalog Management
-
-Implemented the creation and display (CREATE and READ) of catalog records for:
-
-- Tourist destinations
-- Accommodations
-- Accommodation units
-- Transport providers
-- Transport services
-- Excursions
-
-### Travel Arrangement Management
-
-Implemented all four CRUD operations for travel arrangements:
-
-- **CREATE** – Creating new travel arrangements.
-- **READ** – Displaying existing arrangements and their details.
-- **UPDATE** – Editing arrangement information and associated services.
-- **DELETE** – Removing arrangements while handling their related records.
-
-Additional functionality:
-
-- Linking arrangements with accommodation units, transport services, and excursions.
-- Selecting accommodation units based on the chosen accommodation.
-- Searching and filtering accommodation units, transport services, and excursions when creating or editing arrangements.
-- Validating required fields, prices, dates, and selected database records.
-- Preventing duplicate travel arrangements based on selected identifying information.
-- Preventing the deletion of arrangements that have existing reservations.
-
-### Reservation Overview
-
-- Implemented the READ functionality for customer reservations.
-- Displayed reservation details, associated travel arrangements, passenger information, passenger counts, and reservation statuses.
-- Added search functionality for filtering reservations.
-- Populated the database with fictional reservation records using seed commands.
-
-Reservation creation, modification, and cancellation workflows are outside the scope of the currently implemented application.
-
-## Database Structure
-
-The database consists of 19 relational tables covering:
-
-- Employees and customers
-- Tourist destinations and business partners
-- Accommodations and accommodation units
-- Transport providers and transport services
-- Tourist guides and excursions
-- Travel arrangements and their associated services
-- Reservations and passengers
-
-Foreign keys and relationship tables are used to maintain connections between related entities.
-
-## Installation and Setup
+The commands below are intended for Windows Command Prompt. Run them from the project folder unless stated otherwise.
 
 ### Prerequisites
 
-- Python 3
-- MariaDB or MySQL
-- XAMPP or another local MariaDB/MySQL environment
-- Git
+- Python 3 installed and available from the terminal.
+- Git.
+- MariaDB or MySQL. XAMPP can be used to run the local database service.
 
 ### 1. Clone the repository
 
@@ -120,11 +103,15 @@ cd voyante
 
 ### 2. Create and activate a virtual environment
 
-The following commands are intended for Windows Command Prompt:
-
 ```bash
 py -m venv venv
 venv\Scripts\activate
+```
+
+If you are using PowerShell instead of Command Prompt, activate the environment with:
+
+```powershell
+.\venv\Scripts\Activate.ps1
 ```
 
 ### 3. Install dependencies
@@ -133,38 +120,55 @@ venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure the database
+### 4. Create the local environment file
 
-Start the MariaDB/MySQL service.
+The application reads its Flask `SECRET_KEY` from a local `.env` file. This file must be created in the project root, in the same folder as `app.py` and `config.py`.
 
-Create a database named:
+Generate a random key by running:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Create a file named `.env` and add the generated value in this format:
+
+```env
+SECRET_KEY=paste_the_generated_value_here
+```
+
+Replace the example value with the generated key. Do not add quotation marks around it. Keep the `.env` file local: it is listed in `.gitignore` and must not be committed or uploaded to GitHub.
+
+### 5. Configure and create the database
+
+Start the MariaDB/MySQL service in XAMPP or in your chosen database environment.
+
+Create a database named `voyante_db`:
 
 ```sql
 CREATE DATABASE voyante_db;
 ```
 
-Check the database connection settings in `config.py`.
-
-The relevant database settings are:
+The current default connection string in `config.py` is:
 
 ```python
 SQLALCHEMY_DATABASE_URI = "mysql+pymysql://root:@localhost/voyante_db"
-SQLALCHEMY_TRACK_MODIFICATIONS = False
 ```
 
-Update the username or password if your local database configuration is different.
+This default uses the `root` database user with an empty password and a database server running on `localhost`. If your local database uses a different host, username, port, or password, update the connection string in `config.py` to match your environment.
 
-### 5. Initialize database tables
+### 6. Create the database tables
 
-Run:
+With the virtual environment activated, run:
 
 ```bash
 python -m flask --app app init-db
 ```
 
-### 6. Populate the database with seed data
+This command creates the tables defined by the SQLAlchemy models. It does not delete existing data or migrate changes to existing tables. For a fresh installation, use a new empty `voyante_db` database.
 
-Run the following commands in the specified order:
+### 7. Populate the database with demonstration data
+
+Run the seed commands in the following order:
 
 ```bash
 python -m flask --app app seed-prevoznik
@@ -187,52 +191,66 @@ python -m flask --app app seed-klijenti
 python -m flask --app app seed-rezervacije
 ```
 
-These commands populate the database with the initial data required for application testing and demonstration.
+The commands insert the initial records required for the demonstration. Run them after the tables have been created. The seed functions check for existing records before inserting many of the initial records, but the recommended setup is to use a new, empty database and follow the listed order.
 
-### 7. Set employee passwords
+### 8. Set the employee passwords
 
-After populating the database, run:
+After seeding the database, run:
 
 ```bash
 python pass.py
 ```
 
-The script will prompt you to enter and confirm an initial password for all seeded employees with email addresses.
+The script asks you to enter and confirm one initial password. That password is hashed and assigned to all employee records that have an email address. It must contain at least 12 characters.
 
-The password must contain at least 12 characters.
+The seeded employee email addresses are:
 
-### 8. Run the application
+- `marko@voyante.rs`
+- `ana@voyante.rs`
+- `petar@voyante.rs`
+
+Use the password you set with `pass.py` when signing in with one of these accounts.
+
+### 9. Run the application
 
 ```bash
-python -m flask --app app run --debug
+python -m flask --app app run
 ```
 
-Open the local address displayed in the terminal in your web browser.
+Open the local address shown in the terminal. By default, Flask serves the application at `http://127.0.0.1:5000/`.
 
-## Project Scope and Limitations
+The employee login page is available at:
 
-The main focus of the project is the employee-facing travel agency management interface.
+```text
+http://127.0.0.1:5000/auth/login
+```
 
-The implemented functionality covers catalog management, travel arrangement management, employee authentication, and reservation overview.
+The root page (`/`) is the client-facing landing page. The employee management interface is accessed after signing in.
 
-Reservation records are populated through seed data and displayed in a read-only employee interface.
+## Project scope and limitations
 
-Reservation creation, modification, and cancellation workflows are not implemented.
+The main focus of Voyante is the employee-facing travel agency management interface.
 
-The application is developed as an academic project and is intended for local development, testing, and demonstration rather than production deployment.
+The implemented scope includes employee authentication, dashboard statistics, catalog entry and review, travel arrangement CRUD, and read-only reservation review.
 
-## Test Data Notice
+Reservation records are populated using demonstration data and displayed to employees. Reservation creation, modification, and cancellation workflows are not implemented. Catalog records are not all subject to full CRUD; the four CRUD operations are provided for travel arrangements.
 
-All data used in this project is fictional and intended exclusively for development, testing, and demonstration purposes.
+The application is an academic project intended for local development, testing, and demonstration. It is not presented as a production-ready system.
 
-Names, JMBG numbers, email addresses, phone numbers, companies, accommodations, transport providers, and travel arrangements are synthetic and do not represent real persons or businesses.
+## Testing
 
-Serbian personal identification number (JMBG) values are intentionally invalid placeholders and must not be interpreted or used as real personal identification numbers.
+Manual functional test cases and their recorded results are documented in [`Testing.md`](Testing.md). The documented tests cover the main employee-facing workflows, validation, arrangement updates and deletion, and search functionality.
 
-All prices, dates, routes, and travel arrangements are illustrative and do not represent actual commercial offers.
+For a fresh setup, use the installation steps above before repeating the tests.
 
-## Use of AI Tools
+## Demonstration data notice
 
-AI tools were used as development assistance during the project, particularly for repetitive SQLAlchemy model-definition work based on the designed Entity-Relationship model, code review, debugging, and suggestions for improving application functionality.
+All data included in the seed files is fictional and is intended exclusively for development, testing, and demonstration.
 
-AI-generated suggestions were reviewed, adapted, and tested during development. The project author is responsible for the final implementation and understanding of the application's functionality and code.
+Names, JMBG values, email addresses, phone numbers, companies, accommodations, transport providers, and travel arrangements are synthetic. JMBG values are intentionally invalid placeholders and must not be interpreted or used as real personal identification numbers. Prices, dates, routes, and arrangements are illustrative and do not represent actual commercial offers.
+
+## Use of AI tools
+
+AI tools were used as development assistance for selected project activities, including SQLAlchemy model-definition work based on the designed Entity-Relationship model, code review, debugging, and suggestions for application improvements. AI-generated suggestions were reviewed and adapted during development. A separate AI statement describes the use of AI across the project areas.
+
+The project author is responsible for the final implementation and for understanding the submitted application code.

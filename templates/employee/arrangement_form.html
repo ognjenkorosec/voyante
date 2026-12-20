@@ -13,6 +13,17 @@
         <p>Unesite podatke i definišite sadržaj turističkog paketa.</p>
     </div>
 </div>
+{% with poruke = get_flashed_messages(with_categories=true) %}
+    {% if poruke %}
+        <div class="flash-messages">
+            {% for kategorija, poruka in poruke %}
+                <p class="flash-message {{ kategorija }}">
+                    {{ poruka }}
+                </p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
 
 <form method="POST" action="{{ url_for('employee.add_arrangement') }}">
 
@@ -349,21 +360,20 @@
     </div>
 
 </form>
+
 <script>
 
     function podesiPretragu(inputId, listaId, porukaId) {
 
         const polje = document.getElementById(inputId);
+        const lista = document.getElementById(listaId);
+        const poruka = document.getElementById(porukaId);
 
-        if (!polje) {
+        if (!polje || !lista || !poruka) {
             return;
         }
 
-        const opcije = document.querySelectorAll(
-            "#" + listaId + " .option-item"
-        );
-
-        const poruka = document.getElementById(porukaId);
+        const opcije = lista.querySelectorAll(".option-item");
 
         polje.addEventListener("input", function() {
 
@@ -373,7 +383,7 @@
 
             opcije.forEach(function(opcija) {
 
-                const tekst = opcija.dataset.search.toLowerCase();
+                const tekst = (opcija.dataset.search || "").toLowerCase();
 
                 const prikazi = tekst.includes(unos);
 
@@ -403,24 +413,28 @@
         "nema-izleta"
     );
 
-</script>
-<script>
 
     const izborSmestaja = document.getElementById("id_smestaja");
 
     const pretragaJedinica = document.getElementById("pretraga-jedinica");
 
-    if (izborSmestaja && pretragaJedinica) {
+    const listaJedinica = document.getElementById("lista-jedinica");
 
-        const jedinice = document.querySelectorAll(
-            "#lista-jedinica .option-item"
-        );
+    const porukaSmestaj = document.getElementById(
+        "izaberi-smestaj-za-jedinice"
+    );
 
-        const porukaSmestaj = document.getElementById(
-            "izaberi-smestaj-za-jedinice"
-        );
+    const porukaJedinice = document.getElementById("nema-jedinica");
 
-        const porukaJedinice = document.getElementById("nema-jedinica");
+    if (
+        izborSmestaja &&
+        pretragaJedinica &&
+        listaJedinica &&
+        porukaSmestaj &&
+        porukaJedinice
+    ) {
+
+        const jedinice = listaJedinica.querySelectorAll(".option-item");
 
         function prikaziJedinice(ocistiIzbor) {
 
@@ -441,7 +455,7 @@
 
                 }
 
-                const tekst = jedinica.dataset.search.toLowerCase();
+                const tekst = (jedinica.dataset.search || "").toLowerCase();
 
                 const odgovaraPretrazi = tekst.includes(unos);
 
@@ -486,5 +500,6 @@
     }
 
 </script>
+
 
 {% endblock %}
